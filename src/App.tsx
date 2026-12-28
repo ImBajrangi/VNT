@@ -11,6 +11,7 @@ import { TheRackSection } from './components/TheRackSection';
 import { SilkInMotionSection } from './components/SilkInMotionSection';
 import { BridalSection } from './components/BridalSection';
 import { TheLoomSection } from './components/TheLoomSection';
+import { CartoLocationSection } from './components/CartoLocationSection';
 import { FooterSection } from './components/FooterSection';
 import { TextRibbon } from './components/TextRibbon';
 import { CartWishlistDrawers } from './components/CartWishlistDrawers';
@@ -36,6 +37,7 @@ export const App: React.FC = () => {
         <SilkInMotionSection />
         <BridalSection />
         <TheLoomSection />
+        <CartoLocationSection />
       </main>
       <FooterSection />
       <TextRibbon />

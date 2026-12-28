@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Heart, Menu, ShoppingBag, X } from 'lucide-react';
-import { BRAND } from '../data/brand';
+import { ArrowUpRight, Compass, Heart, Menu, MessageCircle, Navigation, Phone, ShoppingBag, X } from 'lucide-react';
+import { BRAND, buildDirectionsUrl, buildTelUrl, buildWhatsAppUrl } from '../data/brand';
 import { useStore } from '../store/StoreContext';
 
 /**
@@ -20,7 +20,12 @@ export const FloatingNav: React.FC = () => {
     activeNavId,
     setActiveNavId,
     pulseBag,
+    contact,
   } = useStore();
+
+  const waUrl = buildWhatsAppUrl(contact.whatsapp, `Namaste ${BRAND.name}! I'd like help choosing a saree.`);
+  const telUrl = buildTelUrl(contact.phone);
+  const dirUrl = buildDirectionsUrl(contact);
 
   const [hidden, setHidden] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -231,7 +236,7 @@ export const FloatingNav: React.FC = () => {
         </nav>
       </header>
 
-      {/* Mobile full list overlay */}
+      {/* Impressive dark heritage navigation sheet */}
       {mobileOpen && (
         <div className="mnav-backdrop" onClick={() => setMobileOpen(false)}>
           <div
@@ -241,39 +246,68 @@ export const FloatingNav: React.FC = () => {
             aria-label="Section menu"
           >
             <div className="mnav-sheet__head">
-              <span className="mnav-sheet__brand">{BRAND.name}</span>
+              <div className="mnav-sheet__brand-wrap">
+                <img src="/images/logo-nav.webp" alt={BRAND.name} className="mnav-sheet__logo" />
+                <div>
+                  <span className="mnav-sheet__brand">{BRAND.name}</span>
+                  <span className="mnav-sheet__sub">Handloom Silk House</span>
+                </div>
+              </div>
               <button
                 type="button"
                 className="mnav-sheet__close"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
-            <div className="mnav-sheet__list">
-              {BRAND.navSections.map((sec) => (
+
+            <div className="mnav-sheet__grid">
+              {BRAND.navSections.map((sec, idx) => (
                 <button
                   key={sec.id}
                   type="button"
-                  className={`mnav-sheet__item ${activeNavId === sec.id ? 'is-active' : ''}`}
+                  className={`mnav-tile squircle ${activeNavId === sec.id ? 'is-active' : ''}`}
                   onClick={() => scrollTo(sec.id)}
                 >
-                  <span>{sec.label}</span>
-                  <ArrowUpRight size={16} />
+                  <span className="mnav-tile__num">{String(idx + 1).padStart(2, '0')}</span>
+                  <span className="mnav-tile__label">{sec.label}</span>
+                  <ArrowUpRight size={14} className="mnav-tile__arrow" />
                 </button>
               ))}
               <button
                 type="button"
-                className="mnav-sheet__item mnav-sheet__item--accent"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openVisit();
-                }}
+                className="mnav-tile mnav-tile--visit squircle"
+                onClick={() => scrollTo('visit')}
               >
-                <span>Visit the Store</span>
-                <ArrowUpRight size={16} />
+                <span className="mnav-tile__num">
+                  <Compass size={13} />
+                </span>
+                <span className="mnav-tile__label">Location Map</span>
+                <ArrowUpRight size={14} className="mnav-tile__arrow" />
               </button>
+            </div>
+
+            <div className="mnav-sheet__dock">
+              {waUrl && (
+                <a href={waUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
+                  <MessageCircle size={16} /> Order on WhatsApp
+                </a>
+              )}
+              <div className="contact-row-split">
+                {telUrl && (
+                  <a href={telUrl} className="mnav-dock-btn squircle">
+                    <Phone size={15} /> Call Shop
+                  </a>
+                )}
+                {dirUrl && (
+                  <a href={dirUrl} target="_blank" rel="noreferrer" className="mnav-dock-btn squircle">
+                    <Navigation size={15} /> Directions
+                  </a>
+                )}
+              </div>
+              {contact.hours && <p className="mnav-sheet__hours">{contact.hours}</p>}
             </div>
           </div>
         </div>

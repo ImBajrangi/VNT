@@ -16,6 +16,8 @@ export interface StoreContact {
   address: string;
   hours: string;
   mapsUrl: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface BrandMeta {
@@ -77,4 +79,15 @@ export function buildWhatsAppUrl(whatsappDigits: string, message: string): strin
 export function buildTelUrl(phone: string): string {
   const clean = (phone || '').replace(/[^+\d]/g, '');
   return clean ? `tel:${clean}` : '';
+}
+
+export function buildDirectionsUrl(contact: StoreContact): string {
+  if (contact.mapsUrl && contact.mapsUrl.trim()) return contact.mapsUrl.trim();
+  if (typeof contact.lat === 'number' && typeof contact.lng === 'number' && Number.isFinite(contact.lat) && Number.isFinite(contact.lng)) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${contact.lat},${contact.lng}`;
+  }
+  if (contact.address && contact.address.trim()) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address.trim())}`;
+  }
+  return '';
 }

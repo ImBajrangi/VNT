@@ -1,9 +1,10 @@
 import React from 'react';
-import { Clock, MapPin, MessageCircle, Minus, Phone, Plus, ShieldCheck, Trash2, Users, X } from 'lucide-react';
-import { BRAND, buildTelUrl, buildWhatsAppUrl } from '../data/brand';
+import { Clock, MapPin, MessageCircle, Minus, Navigation, Phone, Plus, ShieldCheck, Trash2, Users, X } from 'lucide-react';
+import { BRAND, buildDirectionsUrl, buildTelUrl, buildWhatsAppUrl } from '../data/brand';
 import { formatINR } from '../data/catalog';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
+import { CartoMap } from './CartoLocationSection';
 
 /**
  * Render a real garment/loom photo thumbnail inside Bag & Wishlist drawers,
@@ -84,6 +85,7 @@ export const CartWishlistDrawers: React.FC = () => {
     `Namaste ${BRAND.name}! I'd like help choosing a silk saree.`
   );
   const telUrl = buildTelUrl(contact.phone);
+  const directionsUrl = buildDirectionsUrl(contact);
 
   return (
     <>
@@ -322,7 +324,15 @@ export const CartWishlistDrawers: React.FC = () => {
             <span className="eyebrow">Buy Locally · Direct Support</span>
             <h3>Visit or Call {BRAND.name}</h3>
 
-            <ul className="visit-details">
+            <CartoMap
+              lat={contact.lat}
+              lng={contact.lng}
+              label={BRAND.name}
+              address={contact.address}
+              compact
+            />
+
+            <ul className="visit-details" style={{ marginTop: 12 }}>
               {contact.address && (
                 <li>
                   <MapPin size={16} />
@@ -344,26 +354,28 @@ export const CartWishlistDrawers: React.FC = () => {
             </ul>
 
             <div className="contact-stack">
+              {directionsUrl && (
+                <a href={directionsUrl} target="_blank" rel="noreferrer" className="nav-dir-btn squircle">
+                  <Navigation size={16} /> Get Directions
+                </a>
+              )}
               {waQuickChatUrl && (
                 <a href={waQuickChatUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
                   <MessageCircle size={17} /> Message on WhatsApp
                 </a>
               )}
-              {telUrl && (
-                <a href={telUrl} className="call-btn squircle">
-                  <Phone size={16} /> Call {contact.phone}
-                </a>
-              )}
-              {contact.whatsappGroupUrl && (
-                <a href={contact.whatsappGroupUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
-                  <Users size={16} /> Join Daily Sarees WhatsApp Group
-                </a>
-              )}
-              {contact.mapsUrl && (
-                <a href={contact.mapsUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
-                  <MapPin size={16} /> Open Store Directions
-                </a>
-              )}
+              <div className="contact-row-split">
+                {telUrl && (
+                  <a href={telUrl} className="call-btn squircle">
+                    <Phone size={15} /> Call Shop
+                  </a>
+                )}
+                {contact.whatsappGroupUrl && (
+                  <a href={contact.whatsappGroupUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
+                    <Users size={15} /> WA Group
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
