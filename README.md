@@ -1,6 +1,7 @@
 # VNT
 
 **VNT Boutiques** — Heirloom Silks & Couture Drapes.
+Live: https://vnt-boutiques.vercel.app
 
 An interactive one-page silk saree storefront inspired by cloth physics:
 - Stitched `VNT` logo opening with falling crimson silk curtain
