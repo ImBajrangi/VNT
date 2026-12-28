@@ -644,6 +644,53 @@ a {
   background: var(--gold-bright);
   color: #1A110E;
 }
+@keyframes bagRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+@keyframes bagBadgeBlink {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.88;
+  }
+}
+.fnav__icon-btn--bag.has-items {
+  border-color: rgba(229, 191, 106, 0.75);
+}
+.fnav__bag-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 2px solid var(--gold-bright);
+  pointer-events: none;
+  animation: bagRipple 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.fnav__icon-btn--bag.has-items .fnav__badge--gold {
+  animation: bagBadgeBlink 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fnav__bag-ripple,
+  .fnav__icon-btn--bag.has-items .fnav__badge--gold {
+    animation: none;
+  }
+  .fnav__bag-ripple {
+    opacity: 0.45;
+  }
+}
 .fnav__cta {
   display: inline-flex;
   align-items: center;

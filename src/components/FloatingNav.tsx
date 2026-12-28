@@ -198,10 +198,11 @@ export const FloatingNav: React.FC = () => {
             <button
               key={pulseBag}
               type="button"
-              className="fnav__icon-btn fnav__icon-btn--bag"
+              className={`fnav__icon-btn fnav__icon-btn--bag ${bagCount > 0 ? 'has-items' : ''}`}
               onClick={openBag}
               aria-label={`Shopping bag (${bagCount} items)`}
             >
+              {bagCount > 0 && <span className="fnav__bag-ripple" aria-hidden="true" />}
               <ShoppingBag size={16} />
               {bagCount > 0 && <span className="fnav__badge fnav__badge--gold">{bagCount}</span>}
             </button>
