@@ -65,7 +65,7 @@ export const LogoOpening: React.FC<LogoOpeningProps> = ({ onComplete }) => {
       <div className="opening__center">
         <img
           src="/images/logo-crest.webp"
-          alt={`${BRAND.name} heritage crest, established ${BRAND.estd}`}
+          alt={`${BRAND.name} heritage crest`}
           className="opening__crest-img"
         />
         <div className="opening__wordmark">{BRAND.name.toUpperCase()}</div>
