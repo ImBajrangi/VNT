@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { HERO_SILKS, formatINR } from '../data/catalog';
+import { formatINR } from '../data/catalog';
 import { useSceneStage } from '../lib/stage';
 import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
@@ -14,15 +14,15 @@ import { PillButton } from './ActionButton';
  * - High-contrast controls + dot pagination + pause-on-interact auto-tour.
  */
 export const EndlessSareeSection: React.FC = () => {
-  const { addToBag, resolvePrice, resolveImage } = useStore();
+  const { addToBag, resolvePrice, resolveImage, heroSilks: items } = useStore();
   const [activeIdx, setActiveIdx] = useState(4); // Maragatham Court Silk
   const [paused, setPaused] = useState(false);
   const offsetRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const items = HERO_SILKS;
   const count = items.length;
-  const active = items[activeIdx];
+  const active = items[count > 0 ? activeIdx % count : 0];
+  if (!active) return null;
   const activePrice = resolvePrice(active.id, active.price);
 
   const step = useCallback(

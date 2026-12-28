@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BRAND } from '../data/brand';
-import { MOOD_ARCHES } from '../data/catalog';
+import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 import ArchCurtain from './ArchCurtain';
 
@@ -10,22 +10,25 @@ import ArchCurtain from './ArchCurtain';
  * and trails the bottom hem smoothly behind the pinned rod.
  */
 export const SixMoodsSection: React.FC = () => {
+  const { moods: MOOD_ARCHES } = useStore();
   const [openIdx, setOpenIdx] = useState(3); // Festive Radiance open initially
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || MOOD_ARCHES.length === 0) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
     const t = window.setInterval(() => {
       setOpenIdx((i) => (i + 1) % MOOD_ARCHES.length);
     }, 5200);
     return () => clearInterval(t);
-  }, [paused]);
+  }, [paused, MOOD_ARCHES.length]);
 
   const jumpTo = useCallback((targetId: string) => {
     document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
+
+  if (MOOD_ARCHES.length === 0) return null;
 
   return (
     <section

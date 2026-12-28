@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
-import { ALL_SAREES, MOTION_REELS, formatINR } from '../data/catalog';
+import { formatINR } from '../data/catalog';
 import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
@@ -13,7 +13,7 @@ import { SilkPortrait } from './SilkPortrait';
  * side tap navigation, hold/button pause, Escape key close, and direct Add to bag.
  */
 export const SilkInMotionSection: React.FC = () => {
-  const { addToBag } = useStore();
+  const { sarees: ALL_SAREES, reels: MOTION_REELS, addToBag } = useStore();
   const [centerIdx, setCenterIdx] = useState(2);
   const [storyIdx, setStoryIdx] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
@@ -21,7 +21,7 @@ export const SilkInMotionSection: React.FC = () => {
 
   // Story viewer progress timer
   useEffect(() => {
-    if (storyIdx === null || paused) return;
+    if (storyIdx === null || paused || MOTION_REELS.length === 0) return;
     setProgress(0);
     const start = performance.now();
     const duration = 5000;
@@ -38,7 +38,7 @@ export const SilkInMotionSection: React.FC = () => {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [storyIdx, paused]);
+  }, [storyIdx, paused, MOTION_REELS.length]);
 
   // Keyboard Escape & Arrow support
   useEffect(() => {
@@ -51,20 +51,24 @@ export const SilkInMotionSection: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [storyIdx]);
+  }, [storyIdx, MOTION_REELS.length]);
+
+  const storySwipe = useSwipe({
+    onSwipeLeft: () =>
+      setStoryIdx((i) => (i === null ? null : (i + 1) % Math.max(1, MOTION_REELS.length))),
+    onSwipeRight: () =>
+      setStoryIdx((i) =>
+        i === null ? null : (i - 1 + Math.max(1, MOTION_REELS.length)) % Math.max(1, MOTION_REELS.length)
+      ),
+    onSwipeDown: () => setStoryIdx(null),
+  });
+
+  if (MOTION_REELS.length === 0) return null;
 
   const activeStory = storyIdx !== null ? MOTION_REELS[storyIdx] : null;
   const linkedSaree = activeStory
     ? ALL_SAREES.find((s) => s.id === activeStory.sareeId) || ALL_SAREES[0]
     : null;
-
-  const storySwipe = useSwipe({
-    onSwipeLeft: () =>
-      setStoryIdx((i) => (i === null ? null : (i + 1) % MOTION_REELS.length)),
-    onSwipeRight: () =>
-      setStoryIdx((i) => (i === null ? null : (i - 1 + MOTION_REELS.length) % MOTION_REELS.length)),
-    onSwipeDown: () => setStoryIdx(null),
-  });
 
   return (
     <section id="reels" className="reels" aria-labelledby="reels-heading">

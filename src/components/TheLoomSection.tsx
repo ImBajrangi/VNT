@@ -1,20 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Loader2, Play, RotateCcw, ShoppingBag } from 'lucide-react';
 import { formatINR } from '../data/catalog';
 import { useStore } from '../store/StoreContext';
-
-// [name, warp, weft, price]
-const SILKS: [string, string, string, number][] = [
-  ['Magenta shot', '#98215f', '#48208a', 9000],
-  ['Midnight navy', '#1d2d75', '#0e173c', 9000],
-  ['Chandana ivory', '#e9e1cf', '#c5b283', 9000],
-  ['Kumkum red', '#84222b', '#4c1018', 9000],
-  ['Marigold', '#c0722d', '#7e3417', 9000],
-  ['Emerald', '#2e6b47', '#163625', 9000],
-  ['Peacock teal', '#327074', '#163640', 9000],
-  ['Royal plum', '#56216d', '#260d36', 9000],
-  ['Antique gold', '#a87f35', '#66451a', 9000],
-];
 
 const ZARI = '#e4c372';
 const PARTS = ['body', 'pallu', 'border'] as const;
@@ -64,7 +51,14 @@ function flower(c: CanvasRenderingContext2D, x: number, y: number) {
  * stepped temple-border cloth synthesis, PNG export, and 10%-off bag integration.
  */
 export const TheLoomSection: React.FC = () => {
-  const { addToBag } = useStore();
+  const { addToBag, loomSilks } = useStore();
+  const SILKS = useMemo<[string, string, string, number][]>(
+    () =>
+      loomSilks.length > 0
+        ? loomSilks.map((s) => [s.name, s.primary, s.secondary, s.price])
+        : [['Silk', '#84222b', '#4c1018', 0]],
+    [loomSilks]
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const clothRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -84,10 +78,13 @@ export const TheLoomSection: React.FC = () => {
     timer: 0,
   });
 
-  const getColour = useCallback((part: (typeof PARTS)[number], list = stateRef.current.picks) => {
-    const idx = list[PARTS.indexOf(part)] ?? list[0] ?? 3;
-    return SILKS[idx];
-  }, []);
+  const getColour = useCallback(
+    (part: (typeof PARTS)[number], list = stateRef.current.picks) => {
+      const rawIdx = list[PARTS.indexOf(part)] ?? list[0] ?? 0;
+      return SILKS[rawIdx % SILKS.length] || SILKS[0];
+    },
+    [SILKS]
+  );
 
   const paintCloth = useCallback(
     (list: number[]) => {
@@ -367,16 +364,16 @@ export const TheLoomSection: React.FC = () => {
     if (picks.length < 3 || adding) return;
     setAdding(true);
     try {
-      const full = picks.reduce((sum, i) => sum + SILKS[i][3], 0);
+      const full = picks.reduce((sum, i) => sum + (SILKS[i % SILKS.length]?.[3] || 0), 0);
       const discounted = Math.round(full * 0.9);
-      const names = picks.map((i) => SILKS[i][0]);
+      const names = picks.map((i) => SILKS[i % SILKS.length]?.[0] || '');
       addToBag({
         id: `loom-${picks.join('-')}`,
         name: 'Custom Handloom Saree',
         subtitle: `Body: ${names[0]} · Pallu: ${names[1]} · Border: ${names[2]}`,
         price: discounted,
         originalPrice: full,
-        swatch: SILKS[picks[0]][1],
+        swatch: SILKS[picks[0] % SILKS.length]?.[1] || '#84222b',
         tag: 'CUSTOM WEAVE · 10% OFF',
       });
       await new Promise((r) => window.setTimeout(r, 260));
@@ -385,7 +382,9 @@ export const TheLoomSection: React.FC = () => {
     }
   };
 
-  const fullPrice = picks.reduce((a, i) => a + SILKS[i][3], 0);
+  if (loomSilks.length === 0) return null;
+
+  const fullPrice = picks.reduce((a, i) => a + (SILKS[i % SILKS.length]?.[3] || 0), 0);
   const salePrice = Math.round(fullPrice * 0.9);
   const isComplete = rows >= ROWS;
 
@@ -436,7 +435,7 @@ export const TheLoomSection: React.FC = () => {
             {PARTS.map((part, k) => (
               <div key={part} className="loom__part-chip">
                 <span className="loom__part-role">{part}</span>
-                <strong>{picks[k] !== undefined ? SILKS[picks[k]][0] : '—'}</strong>
+                <strong>{picks[k] !== undefined ? SILKS[picks[k] % SILKS.length]?.[0] : '—'}</strong>
               </div>
             ))}
           </div>

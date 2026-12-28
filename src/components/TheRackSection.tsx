@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCw, X } from 'lucide-react';
-import { RACK_GARMENTS, formatINR, type RackGarment } from '../data/catalog';
+import { formatINR, type RackGarment } from '../data/catalog';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 
@@ -15,7 +15,7 @@ const RACK_CATEGORIES = ['All', 'Sarees', 'Checks', 'Bridal', 'Blouses'] as cons
  * - Real silk pleat shading overlays give folded drapes genuine cloth depth.
  */
 export const TheRackSection: React.FC = () => {
-  const { addToBag, resolvePrice, resolveStock, resolveImage, isItemVisible } = useStore();
+  const { rack: RACK_GARMENTS, addToBag, resolvePrice, resolveStock, resolveImage, isItemVisible } = useStore();
   const [category, setCategory] = useState<string>('All');
   const [selected, setSelected] = useState<RackGarment | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -27,7 +27,7 @@ export const TheRackSection: React.FC = () => {
         ? RACK_GARMENTS
         : RACK_GARMENTS.filter((g) => g.category === category)
       ).filter((g) => isItemVisible(g.id)),
-    [category, isItemVisible]
+    [RACK_GARMENTS, category, isItemVisible]
   );
 
   // Rotate ONLY the hanging cloth — keep labels stationary!

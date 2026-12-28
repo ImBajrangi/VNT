@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { STYLED_LOOKS, formatINR, type LookPiece } from '../data/catalog';
+import { formatINR, type LookPiece } from '../data/catalog';
 import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
@@ -13,20 +13,22 @@ import { SilkPortrait } from './SilkPortrait';
  * - Add full look to bag takes all 6 pieces with an automatic 10% ensemble privilege.
  */
 export const TryTheLookSection: React.FC = () => {
-  const { addToBag } = useStore();
+  const { addToBag, looks: STYLED_LOOKS } = useStore();
   const [activeIdx, setActiveIdx] = useState(0); // Default to Magenta Ensemble matching the 6 real accessory cutouts
   const [focusedPiece, setFocusedPiece] = useState<LookPiece | null>(null);
 
   const count = STYLED_LOOKS.length;
-  const active = STYLED_LOOKS[activeIdx];
+  const safeIdx = count > 0 ? activeIdx % count : 0;
+  const active = STYLED_LOOKS[safeIdx];
 
   const fullLookPrice = useMemo(
-    () => active.pieces.reduce((sum, p) => sum + p.price, 0),
+    () => (active ? active.pieces.reduce((sum, p) => sum + p.price, 0) : 0),
     [active]
   );
   const discountedPrice = Math.round(fullLookPrice * 0.9);
 
   const shift = (delta: number) => {
+    if (count === 0) return;
     setFocusedPiece(null);
     setActiveIdx((i) => (i + delta + count) % count);
   };
@@ -35,6 +37,8 @@ export const TryTheLookSection: React.FC = () => {
     onSwipeLeft: () => shift(1),
     onSwipeRight: () => shift(-1),
   });
+
+  if (!active) return null;
 
   const getRelOffset = (idx: number) => {
     let diff = idx - activeIdx;

@@ -28,6 +28,7 @@ export const CartWishlistDrawers: React.FC = () => {
     removeFromBag,
     toggleWishlist,
     toastMessage,
+    brand,
     contact,
   } = useStore();
 
@@ -146,7 +147,7 @@ export const CartWishlistDrawers: React.FC = () => {
                     <strong>Total</strong>
                     <strong>{formatINR(bagSubtotal)}</strong>
                   </div>
-                  <p className="drawer__demo">{BRAND.demoNotice}</p>
+                  <p className="drawer__demo">{brand.demoNotice}</p>
 
                   <a href={waOrderUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
                     <MessageCircle size={17} /> Order on WhatsApp

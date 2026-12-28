@@ -1,7 +1,21 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
-import { BRAND, type StoreContact } from '../data/brand';
+import { EMPTY_BRAND_META, EMPTY_CONTACT, type BrandMeta, type StoreContact } from '../data/brand';
+import type {
+  BridalLamp,
+  LoomSilkOption,
+  MoodArch,
+  MotionReel,
+  RackGarment,
+  SilkPalette,
+  StyledLook,
+} from '../data/catalog';
 import { cacheGet, cacheSet } from '../lib/cache';
-import { fetchLiveCatalog, getCachedCatalog, type CatalogItemOverride } from '../lib/liveCatalog';
+import {
+  EMPTY_FULL_CATALOG,
+  fetchLiveCatalog,
+  getCachedCatalog,
+  type FullCatalogData,
+} from '../lib/liveCatalog';
 
 export interface BagItem {
   id: string;
@@ -52,19 +66,34 @@ interface StoreContextValue {
   activeNavId: string;
   setActiveNavId: (id: string) => void;
   pulseBag: number;
-  getOverride: (id: string) => CatalogItemOverride | undefined;
+
+  // 100% live DB collections (zero hardcoded product arrays)
+  catalogLoading: boolean;
+  catalogError: boolean;
+  brand: BrandMeta;
+  sarees: SilkPalette[];
+  heroSilks: SilkPalette[];
+  rack: RackGarment[];
+  moods: MoodArch[];
+  looks: StyledLook[];
+  reels: MotionReel[];
+  bridalLamps: BridalLamp[];
+  loomSilks: LoomSilkOption[];
+  liveBanner: string | null;
+  contact: StoreContact;
+
+  // Resolvers reading directly from DB entity rows
   resolvePrice: (id: string, fallback: number) => number;
   resolveComparePrice: (id: string) => number | undefined;
   resolveStock: (id: string) => number;
   resolveImage: (id: string, fallback?: string) => string | undefined;
   isItemVisible: (id: string) => boolean;
-  liveBanner: string | null;
-  contact: StoreContact;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const initial = useMemo(() => getCachedCatalog(), []);
   const [bag, setBag] = useState<BagItem[]>(() => cacheGet<BagItem[]>('bag', []));
   const [wishlist, setWishlist] = useState<WishlistItem[]>(() => cacheGet<WishlistItem[]>('wishlist', []));
   const [isBagOpen, setIsBagOpen] = useState(false);
@@ -73,15 +102,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeNavId, setActiveNavId] = useState('hero');
   const [pulseBag, setPulseBag] = useState(0);
-  const [overrides, setOverrides] = useState<Record<string, CatalogItemOverride>>(
-    () => getCachedCatalog().items || {}
+
+  const [catalog, setCatalog] = useState<FullCatalogData>(
+    initial.items?.sarees?.length ? initial.items : EMPTY_FULL_CATALOG
   );
-  const [liveBanner, setLiveBanner] = useState<string | null>(
-    () => getCachedCatalog().storeBanner || null
-  );
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(!initial.items?.sarees?.length);
+  const [catalogError, setCatalogError] = useState<boolean>(false);
+  const [liveBanner, setLiveBanner] = useState<string | null>(initial.storeBanner || null);
   const [contact, setContact] = useState<StoreContact>(() => ({
-    ...BRAND.defaultContact,
-    ...(getCachedCatalog().contact || {}),
+    ...EMPTY_CONTACT,
+    ...(initial.contact || {}),
   }));
 
   useEffect(() => {
@@ -89,11 +119,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const syncLive = () => {
       fetchLiveCatalog().then((payload) => {
         if (!active) return;
-        setOverrides(payload.items || {});
-        if (payload.storeBanner) setLiveBanner(payload.storeBanner);
-        if (payload.contact) {
-          setContact({ ...BRAND.defaultContact, ...payload.contact });
+        if (!payload) {
+          setCatalogLoading(false);
+          setCatalogError((prev) => prev || catalog.sarees.length === 0);
+          return;
         }
+        setCatalog(payload.items);
+        setLiveBanner(payload.storeBanner || null);
+        setContact({ ...EMPTY_CONTACT, ...(payload.contact || {}) });
+        setCatalogError(false);
+        setCatalogLoading(false);
       });
     };
     syncLive();
@@ -108,105 +143,133 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const getOverride = useCallback((id: string) => overrides[id], [overrides]);
+  const brand = useMemo<BrandMeta>(
+    () => ({ ...EMPTY_BRAND_META, ...(catalog.brand || {}) }),
+    [catalog.brand]
+  );
+
+  const sarees = useMemo(
+    () => catalog.sarees.filter((s) => s.visible !== false),
+    [catalog.sarees]
+  );
+
+  const heroSilks = useMemo(() => {
+    const flagged = sarees.filter((s) => s.inHero);
+    return flagged.length > 0 ? flagged : sarees.slice(0, 8);
+  }, [sarees]);
+
+  const rack = useMemo(
+    () => catalog.rack.filter((r) => r.visible !== false),
+    [catalog.rack]
+  );
+
+  const entityMap = useMemo(() => {
+    const m = new Map<string, SilkPalette | RackGarment>();
+    for (const s of catalog.sarees) m.set(s.id, s);
+    for (const r of catalog.rack) m.set(r.id, r);
+    return m;
+  }, [catalog.sarees, catalog.rack]);
+
   const resolvePrice = useCallback(
     (id: string, fallback: number) => {
-      const ov = overrides[id];
-      return typeof ov?.price === 'number' && ov.price > 0 ? ov.price : fallback;
+      const item = entityMap.get(id);
+      return typeof item?.price === 'number' && item.price > 0 ? item.price : fallback;
     },
-    [overrides]
+    [entityMap]
   );
+
   const resolveComparePrice = useCallback(
     (id: string) => {
-      const ov = overrides[id];
-      return typeof ov?.compareAtPrice === 'number' && ov.compareAtPrice > (ov.price || 0)
-        ? ov.compareAtPrice
+      const item = entityMap.get(id);
+      return typeof item?.compareAtPrice === 'number' && item.compareAtPrice > (item.price || 0)
+        ? item.compareAtPrice
         : undefined;
     },
-    [overrides]
+    [entityMap]
   );
+
   const resolveStock = useCallback(
     (id: string) => {
-      const ov = overrides[id];
-      return typeof ov?.stock === 'number' ? Math.max(0, ov.stock) : 5;
+      const item = entityMap.get(id);
+      return typeof item?.stock === 'number' ? item.stock : 5;
     },
-    [overrides]
+    [entityMap]
   );
+
   const resolveImage = useCallback(
     (id: string, fallback?: string) => {
-      const ov = overrides[id];
-      return ov?.image && ov.image.trim() ? ov.image.trim() : fallback;
+      const item = entityMap.get(id);
+      return item?.image && item.image.trim() ? item.image.trim() : fallback;
     },
-    [overrides]
+    [entityMap]
   );
+
   const isItemVisible = useCallback(
     (id: string) => {
-      const ov = overrides[id];
-      return ov?.visible !== false;
+      const item = entityMap.get(id);
+      return item ? item.visible !== false : true;
     },
-    [overrides]
+    [entityMap]
   );
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2400);
   }, []);
 
-  const persistBag = useCallback((next: BagItem[]) => {
+  useEffect(() => {
+    if (!toastMessage) return;
+    const t = window.setTimeout(() => setToastMessage(null), 2600);
+    return () => clearTimeout(t);
+  }, [toastMessage]);
+
+  const persistBag = (next: BagItem[]) => {
     setBag(next);
     cacheSet('bag', next);
-  }, []);
+  };
 
   const addToBag = useCallback(
-    (item: Omit<BagItem, 'quantity'>) => {
+    (incoming: Omit<BagItem, 'quantity'>) => {
       setBag((prev) => {
-        const key = item.size ? `${item.id}::${item.size}` : item.id;
-        const existing = prev.find((i) => (i.size ? `${i.id}::${i.size}` : i.id) === key);
-        const next = existing
-          ? prev.map((i) =>
-              (i.size ? `${i.id}::${i.size}` : i.id) === key
-                ? { ...i, quantity: i.quantity + 1 }
-                : i
-            )
-          : [...prev, { ...item, id: key, quantity: 1 }];
+        const idx = prev.findIndex((i) => i.id === incoming.id && i.size === incoming.size);
+        let next: BagItem[];
+        if (idx >= 0) {
+          next = prev.map((item, i) => (i === idx ? { ...item, quantity: item.quantity + 1 } : item));
+        } else {
+          next = [...prev, { ...incoming, quantity: 1 }];
+        }
         cacheSet('bag', next);
         return next;
       });
-      setPulseBag((n) => n + 1);
-      showToast(`Added "${item.name}" to bag`);
+      setPulseBag((p) => p + 1);
+      showToast(`Added ${incoming.name} to bag`);
     },
     [showToast]
   );
 
-  const updateQty = useCallback(
-    (id: string, delta: number) => {
-      setBag((prev) => {
-        const next = prev
-          .map((i) => (i.id === id ? { ...i, quantity: i.quantity + delta } : i))
-          .filter((i) => i.quantity > 0);
-        cacheSet('bag', next);
-        return next;
-      });
-    },
-    []
-  );
+  const updateQty = useCallback((id: string, delta: number) => {
+    setBag((prev) => {
+      const next = prev
+        .map((item) => (item.id === id ? { ...item, quantity: item.quantity + delta } : item))
+        .filter((item) => item.quantity > 0);
+      cacheSet('bag', next);
+      return next;
+    });
+  }, []);
 
-  const removeFromBag = useCallback(
-    (id: string) => {
-      setBag((prev) => {
-        const next = prev.filter((i) => i.id !== id);
-        cacheSet('bag', next);
-        return next;
-      });
-    },
-    []
-  );
+  const removeFromBag = useCallback((id: string) => {
+    setBag((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      cacheSet('bag', next);
+      return next;
+    });
+  }, []);
 
-  const clearBag = useCallback(() => persistBag([]), [persistBag]);
+  const clearBag = useCallback(() => {
+    persistBag([]);
+  }, []);
 
   const toggleWishlist = useCallback(
     (item: WishlistItem) => {
@@ -214,7 +277,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const exists = prev.some((w) => w.id === item.id);
         const next = exists ? prev.filter((w) => w.id !== item.id) : [...prev, item];
         cacheSet('wishlist', next);
-        showToast(exists ? `Removed from wishlist` : `Saved "${item.name}"`);
+        showToast(exists ? `Removed ${item.name}` : `Saved ${item.name} to wishlist`);
         return next;
       });
     },
@@ -226,12 +289,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [wishlist]
   );
 
-  const bagCount = useMemo(() => bag.reduce((sum, i) => sum + i.quantity, 0), [bag]);
-  const bagSubtotal = useMemo(() => bag.reduce((sum, i) => sum + i.price * i.quantity, 0), [bag]);
+  const bagCount = useMemo(() => bag.reduce((s, i) => s + i.quantity, 0), [bag]);
+  const bagSubtotal = useMemo(() => bag.reduce((s, i) => s + i.price * i.quantity, 0), [bag]);
   const bagSavings = useMemo(
     () =>
       bag.reduce(
-        (sum, i) => sum + (i.originalPrice && i.originalPrice > i.price ? (i.originalPrice - i.price) * i.quantity : 0),
+        (s, i) => s + Math.max(0, (i.originalPrice || i.price) - i.price) * i.quantity,
         0
       ),
     [bag]
@@ -248,23 +311,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       isBagOpen,
       isWishlistOpen,
       isVisitOpen,
-      openBag: () => {
-        setIsWishlistOpen(false);
-        setIsVisitOpen(false);
-        setIsBagOpen(true);
-      },
+      openBag: () => setIsBagOpen(true),
       closeBag: () => setIsBagOpen(false),
-      openWishlist: () => {
-        setIsBagOpen(false);
-        setIsVisitOpen(false);
-        setIsWishlistOpen(true);
-      },
+      openWishlist: () => setIsWishlistOpen(true),
       closeWishlist: () => setIsWishlistOpen(false),
-      openVisit: () => {
-        setIsBagOpen(false);
-        setIsWishlistOpen(false);
-        setIsVisitOpen(true);
-      },
+      openVisit: () => setIsVisitOpen(true),
       closeVisit: () => setIsVisitOpen(false),
       addToBag,
       updateQty,
@@ -277,14 +328,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       activeNavId,
       setActiveNavId,
       pulseBag,
-      getOverride,
+      catalogLoading,
+      catalogError,
+      brand,
+      sarees,
+      heroSilks,
+      rack,
+      moods: catalog.moods,
+      looks: catalog.looks,
+      reels: catalog.reels,
+      bridalLamps: catalog.bridalLamps,
+      loomSilks: catalog.loomSilks,
+      liveBanner,
+      contact,
       resolvePrice,
       resolveComparePrice,
       resolveStock,
       resolveImage,
       isItemVisible,
-      liveBanner,
-      contact,
     }),
     [
       bag,
@@ -305,14 +366,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       showToast,
       activeNavId,
       pulseBag,
-      getOverride,
+      catalogLoading,
+      catalogError,
+      brand,
+      sarees,
+      heroSilks,
+      rack,
+      catalog.moods,
+      catalog.looks,
+      catalog.reels,
+      catalog.bridalLamps,
+      catalog.loomSilks,
+      liveBanner,
+      contact,
       resolvePrice,
       resolveComparePrice,
       resolveStock,
       resolveImage,
       isItemVisible,
-      liveBanner,
-      contact,
     ]
   );
 

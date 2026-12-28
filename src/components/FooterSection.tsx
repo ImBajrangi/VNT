@@ -11,7 +11,7 @@ import { useStore } from '../store/StoreContext';
  * (Call, WhatsApp Chat, WhatsApp Group, and Store Address) synced from VNT Admin.
  */
 export const FooterSection: React.FC = () => {
-  const { openVisit, contact } = useStore();
+  const { openVisit, contact, brand } = useStore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const draw = useCallback(
@@ -62,7 +62,7 @@ export const FooterSection: React.FC = () => {
             loading="lazy"
           />
           <p className="footer__estd">
-            {BRAND.name} · {BRAND.city}
+            {brand.name}{brand.city ? ` · ${brand.city}` : ''}
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export const FooterSection: React.FC = () => {
 
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</span>
-          <span>{BRAND.demoNotice}</span>
+          <span>{brand.demoNotice}</span>
         </div>
       </div>
     </footer>

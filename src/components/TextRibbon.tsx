@@ -1,13 +1,14 @@
 import React from 'react';
-import { BRAND } from '../data/brand';
+import { useStore } from '../store/StoreContext';
 
 /**
- * Bottom kumkum text ribbon (Pseudocode #18):
- * Runs continuously via pure GPU transform: translate3d so battery & mobile frames
- * stay razor smooth.
+ * Bottom kumkum text ribbon:
+ * Reads highlight lines live from Supabase (`brand.ribbonItems`) and runs via pure GPU translate3d.
  */
 export const TextRibbon: React.FC = () => {
-  const repeated = [...BRAND.ribbonItems, ...BRAND.ribbonItems];
+  const { brand } = useStore();
+  if (!brand.ribbonItems || brand.ribbonItems.length === 0) return null;
+  const repeated = [...brand.ribbonItems, ...brand.ribbonItems];
   return (
     <div className="ribbon" role="region" aria-label="House highlights">
       <div className="ribbon__track">

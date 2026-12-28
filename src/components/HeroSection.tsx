@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BRAND } from '../data/brand';
-import { HERO_SILKS, formatINR } from '../data/catalog';
+import { formatINR } from '../data/catalog';
 import { drawHangingSilk } from '../lib/silkEngine';
 import { useSceneStage } from '../lib/stage';
 import { useSwipe } from '../lib/useSwipe';
@@ -15,7 +15,7 @@ import { PillButton } from './ActionButton';
  *   giving the draped silk and model commanding breathing space on both phone and laptop.
  */
 export const HeroSection: React.FC = () => {
-  const { resolvePrice, resolveComparePrice, resolveImage } = useStore();
+  const { heroSilks: HERO_SILKS, resolvePrice, resolveComparePrice, resolveImage } = useStore();
   const [activeIdx, setActiveIdx] = useState(0);
   const [prevIdx, setPrevIdx] = useState(0);
 
@@ -23,16 +23,19 @@ export const HeroSection: React.FC = () => {
   const foldRef = useRef(1);
   const foldAnimRef = useRef(0);
 
-  const current = HERO_SILKS[activeIdx];
-  const previous = HERO_SILKS[prevIdx];
-  const livePrice = resolvePrice(current.id, current.price);
-  const comparePrice = resolveComparePrice(current.id);
+  const safeActive = HERO_SILKS.length > 0 ? activeIdx % HERO_SILKS.length : 0;
+  const safePrev = HERO_SILKS.length > 0 ? prevIdx % HERO_SILKS.length : 0;
+  const current = HERO_SILKS[safeActive];
+  const previous = HERO_SILKS[safePrev];
+  const livePrice = current ? resolvePrice(current.id, current.price) : 0;
+  const comparePrice = current ? resolveComparePrice(current.id) : undefined;
 
   const switchSilk = useCallback(
     (nextIndex: number) => {
+      if (HERO_SILKS.length === 0) return;
       const wrapped = (nextIndex + HERO_SILKS.length) % HERO_SILKS.length;
-      if (wrapped === activeIdx) return;
-      setPrevIdx(activeIdx);
+      if (wrapped === safeActive) return;
+      setPrevIdx(safeActive);
       setActiveIdx(wrapped);
       foldRef.current = 0;
 
@@ -53,29 +56,31 @@ export const HeroSection: React.FC = () => {
       };
       foldAnimRef.current = requestAnimationFrame(tick);
     },
-    [activeIdx]
+    [HERO_SILKS.length, safeActive]
   );
 
   // Always auto-cycles smoothly through every silk
   useEffect(() => {
+    if (HERO_SILKS.length <= 1) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => {
-      switchSilk(activeIdx + 1);
+      switchSilk(safeActive + 1);
     }, 4800);
     return () => clearInterval(timer);
-  }, [activeIdx, switchSilk]);
+  }, [HERO_SILKS.length, safeActive, switchSilk]);
 
   // Preload adjacent cutouts quietly so cross-dissolves never flicker
   useEffect(() => {
-    const next = HERO_SILKS[(activeIdx + 1) % HERO_SILKS.length];
-    const prev = HERO_SILKS[(activeIdx - 1 + HERO_SILKS.length) % HERO_SILKS.length];
-    [next.image, prev.image].forEach((src) => {
+    if (HERO_SILKS.length < 2) return;
+    const next = HERO_SILKS[(safeActive + 1) % HERO_SILKS.length];
+    const prev = HERO_SILKS[(safeActive - 1 + HERO_SILKS.length) % HERO_SILKS.length];
+    [next?.image, prev?.image].forEach((src) => {
       if (!src) return;
       const img = new Image();
       img.decoding = 'async';
       img.src = src;
     });
-  }, [activeIdx]);
+  }, [HERO_SILKS, safeActive]);
 
   useEffect(() => () => cancelAnimationFrame(foldAnimRef.current), []);
 
@@ -87,6 +92,7 @@ export const HeroSection: React.FC = () => {
       time: number,
       pointer: { x: number; y: number }
     ) => {
+      if (!current || !previous) return;
       const p = foldRef.current;
 
       if (p >= 0.996) {
@@ -149,16 +155,28 @@ export const HeroSection: React.FC = () => {
     [current, previous, activeIdx, prevIdx]
   );
 
-  useSceneStage(canvasRef, draw, [current.id, previous.id], { maxDpr: 1.4 });
+  useSceneStage(canvasRef, draw, [current?.id || 'empty', previous?.id || 'empty'], { maxDpr: 1.4 });
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const heroSwipe = useSwipe({
-    onSwipeLeft: () => switchSilk(activeIdx + 1),
-    onSwipeRight: () => switchSilk(activeIdx - 1),
+    onSwipeLeft: () => switchSilk(safeActive + 1),
+    onSwipeRight: () => switchSilk(safeActive - 1),
   });
+
+  if (!current) {
+    return (
+      <section id="hero" className="hero hero-silk-locked" aria-label="Loading silk collection">
+        <div style={{ display: 'grid', placeItems: 'center', height: '100svh', color: '#FAF7F2' }}>
+          <span style={{ opacity: 0.72, fontSize: '0.92rem', letterSpacing: '0.08em' }}>
+            LOADING COLLECTION…
+          </span>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

@@ -1,56 +1,82 @@
-import type { StoreContact } from '../data/brand';
+import type { BrandMeta, StoreContact } from '../data/brand';
+import type {
+  BridalLamp,
+  LoomSilkOption,
+  MoodArch,
+  MotionReel,
+  RackGarment,
+  SilkPalette,
+  StyledLook,
+} from '../data/catalog';
 import { cacheGet, cacheSet } from './cache';
 
-export interface CatalogItemOverride {
-  price?: number;
-  compareAtPrice?: number;
-  stock?: number;
-  visible?: boolean;
-  image?: string;
+export interface FullCatalogData {
+  brand?: Partial<BrandMeta>;
+  sarees: SilkPalette[];
+  rack: RackGarment[];
+  moods: MoodArch[];
+  looks: StyledLook[];
+  reels: MotionReel[];
+  bridalLamps: BridalLamp[];
+  loomSilks: LoomSilkOption[];
 }
 
 export interface LiveCatalogPayload {
   version: number;
   updatedAt: string;
-  storeBanner?: string;
-  contact?: Partial<StoreContact>;
-  items: Record<string, CatalogItemOverride>;
+  storeBanner: string;
+  contact: Partial<StoreContact>;
+  items: FullCatalogData;
 }
 
-const CACHE_KEY = 'live_catalog_v1';
+const CACHE_KEY = 'live_catalog_v4';
+const DEFAULT_API_URL = 'https://vnt-admin.vercel.app/api/catalog';
 
-const EMPTY_CATALOG: LiveCatalogPayload = {
-  version: 1,
-  updatedAt: '',
-  items: {},
+export const EMPTY_FULL_CATALOG: FullCatalogData = {
+  sarees: [],
+  rack: [],
+  moods: [],
+  looks: [],
+  reels: [],
+  bridalLamps: [],
+  loomSilks: [],
 };
 
-/**
- * Returns cached live catalog synchronously for instant 0ms mount (L1/L2 cache).
- */
+export const EMPTY_PAYLOAD: LiveCatalogPayload = {
+  version: 4,
+  updatedAt: '',
+  storeBanner: '',
+  contact: {},
+  items: EMPTY_FULL_CATALOG,
+};
+
 export function getCachedCatalog(): LiveCatalogPayload {
-  return cacheGet<LiveCatalogPayload>(CACHE_KEY, EMPTY_CATALOG);
+  const cached = cacheGet<LiveCatalogPayload>(CACHE_KEY, EMPTY_PAYLOAD);
+  if (!cached || !cached.items || !Array.isArray(cached.items.sarees)) {
+    return EMPTY_PAYLOAD;
+  }
+  return cached;
 }
 
 /**
- * Stale-while-revalidate fetch from optional separate Admin API URL
- * (VITE_CATALOG_API_URL) or static CDN override file (/data/catalog.json).
+ * Fetches 100% of catalog data directly from Supabase via the live DB gateway API.
+ * Uses `cache: 'no-store'` so admin edits appear immediately without stale CDN lag.
  */
-export async function fetchLiveCatalog(): Promise<LiveCatalogPayload> {
-  const apiUrl = import.meta.env.VITE_CATALOG_API_URL as string | undefined;
-  const endpoint = apiUrl && apiUrl.trim() ? apiUrl.trim() : '/data/catalog.json';
+export async function fetchLiveCatalog(): Promise<LiveCatalogPayload | null> {
+  const envUrl = import.meta.env.VITE_CATALOG_API_URL as string | undefined;
+  const endpoint = envUrl && envUrl.trim() ? envUrl.trim() : DEFAULT_API_URL;
 
   try {
     const res = await fetch(endpoint, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
-    if (!res.ok) return getCachedCatalog();
+    if (!res.ok) return null;
     const data = (await res.json()) as LiveCatalogPayload;
-    if (!data || typeof data.items !== 'object') return getCachedCatalog();
+    if (!data || !data.items || !Array.isArray(data.items.sarees)) return null;
     cacheSet(CACHE_KEY, data);
     return data;
   } catch {
-    return getCachedCatalog();
+    return null;
   }
 }

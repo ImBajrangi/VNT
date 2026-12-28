@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
-import { BRIDAL_LAMPS, formatINR } from '../data/catalog';
+import { formatINR } from '../data/catalog';
 import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
@@ -13,7 +13,15 @@ import { SilkPortrait } from './SilkPortrait';
  * ignites it, lights the marigold arch, and reveals that bridal silk.
  */
 export const BridalSection: React.FC = () => {
-  const { addToBag, toggleWishlist, isWishlisted, resolvePrice, resolveStock, resolveImage } = useStore();
+  const {
+    bridalLamps: BRIDAL_LAMPS,
+    addToBag,
+    toggleWishlist,
+    isWishlisted,
+    resolvePrice,
+    resolveStock,
+    resolveImage,
+  } = useStore();
   const [litIds, setLitIds] = useState<string[]>(['lamp-1']);
   const [activeId, setActiveId] = useState<string>('lamp-1');
   const [flame, setFlame] = useState({ x: 50, y: 65, active: false });
@@ -21,15 +29,8 @@ export const BridalSection: React.FC = () => {
 
   const active = useMemo(
     () => BRIDAL_LAMPS.find((l) => l.id === activeId) || BRIDAL_LAMPS[0],
-    [activeId]
+    [BRIDAL_LAMPS, activeId]
   );
-
-  const litCount = litIds.length;
-  const activePrice = resolvePrice(active.sareeId, active.price);
-  const activeStock = resolveStock(active.sareeId);
-  const activeImage = resolveImage(active.sareeId, active.image);
-  const activeSoldOut = activeStock <= 0;
-  const saved = isWishlisted(active.sareeId);
 
   const igniteLamp = (id: string) => {
     setLitIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -37,6 +38,7 @@ export const BridalSection: React.FC = () => {
   };
 
   const shiftLamp = (delta: number) => {
+    if (BRIDAL_LAMPS.length === 0) return;
     const cur = BRIDAL_LAMPS.findIndex((l) => l.id === activeId);
     const next = (cur + delta + BRIDAL_LAMPS.length) % BRIDAL_LAMPS.length;
     igniteLamp(BRIDAL_LAMPS[next].id);
@@ -46,6 +48,15 @@ export const BridalSection: React.FC = () => {
     onSwipeLeft: () => shiftLamp(1),
     onSwipeRight: () => shiftLamp(-1),
   });
+
+  if (!active) return null;
+
+  const litCount = litIds.length;
+  const activePrice = resolvePrice(active.sareeId, active.price);
+  const activeStock = resolveStock(active.sareeId);
+  const activeImage = resolveImage(active.sareeId, active.image);
+  const activeSoldOut = activeStock <= 0;
+  const saved = isWishlisted(active.sareeId);
 
   const handleMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = stageRef.current;

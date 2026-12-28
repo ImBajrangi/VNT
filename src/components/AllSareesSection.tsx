@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Heart, SlidersHorizontal, X } from 'lucide-react';
-import { ALL_SAREES, formatINR } from '../data/catalog';
+import { formatINR } from '../data/catalog';
 import { cacheGet, cacheSet } from '../lib/cache';
 import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
@@ -34,6 +34,7 @@ const PRICE_BANDS = [
  */
 export const AllSareesSection: React.FC = () => {
   const {
+    sarees: ALL_SAREES,
     addToBag,
     toggleWishlist,
     isWishlisted,
@@ -55,7 +56,7 @@ export const AllSareesSection: React.FC = () => {
   const colors = useMemo(() => {
     const uniq = Array.from(new Set(ALL_SAREES.map((s) => s.colorFamily)));
     return ['All', ...uniq];
-  }, []);
+  }, [ALL_SAREES]);
 
   const bandObj = PRICE_BANDS.find((b) => b.id === priceBand) || PRICE_BANDS[0];
 
