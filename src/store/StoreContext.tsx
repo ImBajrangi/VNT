@@ -86,16 +86,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     let active = true;
-    fetchLiveCatalog().then((payload) => {
-      if (!active) return;
-      setOverrides(payload.items || {});
-      if (payload.storeBanner) setLiveBanner(payload.storeBanner);
-      if (payload.contact) {
-        setContact({ ...BRAND.defaultContact, ...payload.contact });
-      }
-    });
+    const syncLive = () => {
+      fetchLiveCatalog().then((payload) => {
+        if (!active) return;
+        setOverrides(payload.items || {});
+        if (payload.storeBanner) setLiveBanner(payload.storeBanner);
+        if (payload.contact) {
+          setContact({ ...BRAND.defaultContact, ...payload.contact });
+        }
+      });
+    };
+    syncLive();
+    const onFocus = () => syncLive();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncLive();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       active = false;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 

@@ -43,7 +43,7 @@ export async function fetchLiveCatalog(): Promise<LiveCatalogPayload> {
   try {
     const res = await fetch(endpoint, {
       headers: { Accept: 'application/json' },
-      cache: 'no-cache',
+      cache: 'no-store',
     });
     if (!res.ok) return getCachedCatalog();
     const data = (await res.json()) as LiveCatalogPayload;
