@@ -91,7 +91,7 @@ export const SilkInMotionSection: React.FC = () => {
             >
               <div className="reel-card__media">
                 <div className={isCenter ? 'reel-card__kenburns' : ''}>
-                  <SilkPortrait silk={saree} size="card" />
+                  <SilkPortrait silk={{ ...saree, image: reel.image || saree.image }} size="arch" fit="cover" />
                 </div>
                 <span className="reel-card__scrim" aria-hidden="true" />
               </div>
@@ -166,7 +166,7 @@ export const SilkInMotionSection: React.FC = () => {
               onTouchStart={() => setPaused(true)}
               onTouchEnd={() => setPaused(false)}
             >
-              <SilkPortrait silk={linkedSaree} size="hero" />
+              <SilkPortrait silk={{ ...linkedSaree, image: activeStory.image || linkedSaree.image }} size="arch" fit="cover" />
               <div className="story-tap-zones">
                 <button
                   type="button"

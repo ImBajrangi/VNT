@@ -168,13 +168,23 @@ export const TryTheLookSection: React.FC = () => {
                     setFocusedPiece((prev) => (prev?.id === piece.id ? null : piece))
                   }
                 >
-                  <span
-                    className="look-piece__swatch squircle"
-                    style={{
-                      background: `radial-gradient(circle at 30% 25%, rgba(255,250,235,0.45), transparent 55%), ${piece.swatch}`,
-                    }}
-                    aria-hidden="true"
-                  />
+                  {piece.image ? (
+                    <img
+                      src={piece.image}
+                      alt={piece.name}
+                      className="look-piece__img"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span
+                      className="look-piece__swatch squircle"
+                      style={{
+                        background: `radial-gradient(circle at 30% 25%, rgba(255,250,235,0.45), transparent 55%), ${piece.swatch}`,
+                      }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="look-piece__info">
                     <span className="look-piece__role">{piece.role}</span>
                     <strong className="look-piece__name">{piece.name}</strong>

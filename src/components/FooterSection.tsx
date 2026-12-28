@@ -54,12 +54,24 @@ export const FooterSection: React.FC = () => {
   return (
     <footer id="footer" className="footer">
       <canvas ref={canvasRef} className="footer__canvas" aria-hidden="true" />
+      <img
+        src="/images/footer-vnt-silk.webp"
+        alt=""
+        className="footer__embroidered-bg"
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="footer__silk-veil" aria-hidden="true" />
 
       <div className="footer__content">
         <div className="footer__brand-stage">
-          <div className="footer__giant-mark" aria-hidden="true">
-            {BRAND.shortName}
-          </div>
+          <img
+            src="/images/logo-crest.webp"
+            alt={`${BRAND.name} heritage crest`}
+            className="footer__crest-img"
+            loading="lazy"
+          />
           <p className="footer__estd">
             {BRAND.name} · ESTD {BRAND.estd} · {BRAND.city}
           </p>

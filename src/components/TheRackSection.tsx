@@ -137,11 +137,23 @@ export const TheRackSection: React.FC = () => {
               onClick={() => openGarment(g)}
               aria-label={`Inspect ${g.name}, ${formatINR(g.price)}`}
             >
-              <span className="hanger__hook" aria-hidden="true" />
-              <span className="hanger__wood" aria-hidden="true" />
-              <span className="hanger__cloth squircle" style={renderFabricPattern(g)}>
-                <span className="hanger__zari-hem" style={{ background: g.zari }} />
-              </span>
+              {g.image && g.image.includes('rack-') ? (
+                <img
+                  src={g.image}
+                  alt=""
+                  className="hanger__real-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <>
+                  <span className="hanger__hook" aria-hidden="true" />
+                  <span className="hanger__wood" aria-hidden="true" />
+                  <span className="hanger__cloth squircle" style={renderFabricPattern(g)}>
+                    <span className="hanger__zari-hem" style={{ background: g.zari }} />
+                  </span>
+                </>
+              )}
               <span className="hanger__tag">
                 <strong>{g.name}</strong>
                 <span>{resolveStock(g.id) <= 0 ? 'Sold out' : formatINR(resolvePrice(g.id, g.price))}</span>
