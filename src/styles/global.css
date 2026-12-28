@@ -308,12 +308,20 @@ a {
   object-position: center 18%;
 }
 
-/* Opening real VNT crest & falling silk photo */
+/* Opening real VNT crest & falling silk photo (full-bleed, zero bottom cream gap) */
+.opening__silk-wrap {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
 .opening__silk-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center;
 }
 .opening__silk-shade {
   position: absolute;
@@ -325,7 +333,7 @@ a {
   height: auto;
   margin: 0 auto 10px;
   display: block;
-  filter: drop-shadow(0 14px 28px rgba(20, 6, 10, 0.22));
+  filter: drop-shadow(0 14px 28px rgba(20, 6, 10, 0.26));
 }
 
 /* Navbar real VNT crest badge */
@@ -2934,6 +2942,180 @@ footer[id] {
 .ribbon {
   height: calc(var(--ribbon-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* =========================================================================
+   Art-Direction Polish Pass (Hero legibility, Arch scrim, frameless Look pieces,
+   Muse floating cutouts, Arc headroom, Rack spacing, Bridal lamp clearance)
+   ========================================================================= */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36svh;
+  background: linear-gradient(180deg, rgba(16, 6, 12, 0) 0%, rgba(16, 6, 12, 0.62) 62%, rgba(12, 4, 8, 0.86) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+.hero__portrait-stage {
+  bottom: calc(var(--ribbon-h) + 14px);
+}
+.hero__ui {
+  padding-bottom: 18px;
+}
+
+.moods,
+.trylook,
+.muse,
+.archive,
+.rack,
+.reels,
+.bridal,
+.loom {
+  padding-bottom: calc(var(--ribbon-h) + 58px);
+}
+
+.arch__caption {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 46px 14px 18px;
+  background: linear-gradient(180deg, rgba(16, 10, 8, 0) 0%, rgba(16, 10, 8, 0.68) 48%, rgba(16, 10, 8, 0.88) 100%);
+}
+
+/* Try the Look: frameless luxury gallery tiles with prominent isolated cutouts */
+.look-piece {
+  background: transparent;
+  border: 1px solid rgba(23, 18, 14, 0.08);
+  border-radius: 16px;
+  padding: 12px 14px;
+  gap: 14px;
+}
+.look-piece__img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px rgba(23, 18, 14, 0.14));
+}
+
+/* The Muse: remove clunky borders so Photoroom cutouts float over the lower silk ribbon */
+.muse__panel {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+  aspect-ratio: 3 / 4.3;
+  height: clamp(230px, 34svh, 340px);
+  width: auto;
+}
+.muse__panel.is-center {
+  height: clamp(300px, 46svh, 430px);
+  width: auto;
+  box-shadow: none !important;
+}
+
+/* All Sarees arc cards: keep portrait heads cleanly inside colored silk frame */
+.arc-card__silk {
+  overflow: hidden;
+  padding-top: 10px;
+}
+.arc-card__portrait {
+  height: 100%;
+  border-radius: 0;
+}
+.archive__nav {
+  position: relative;
+  z-index: 4;
+  margin-top: 6px;
+}
+
+/* The Rack: crisp spacing, zero neighbor overlap, zero ellipsis truncation */
+.rack__row {
+  gap: 32px;
+  padding: 0 36px 24px;
+}
+.hanger {
+  width: 150px;
+}
+.hanger__real-img {
+  width: 150px;
+  height: 248px;
+}
+.hanger__cloth--photo {
+  background: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.hanger__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hanger__tag strong {
+  max-width: 148px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/* Bridal Sanctum: organic gold hairline arch blending naturally into stone corridor */
+.bridal__marigold-arch {
+  padding: 4px;
+  background: linear-gradient(180deg, rgba(242, 198, 108, 0.85) 0%, rgba(185, 135, 50, 0.45) 60%, rgba(185, 135, 50, 0.1) 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 54px rgba(255, 152, 42, 0.25);
+}
+.bridal__bride-wrap {
+  background: transparent;
+}
+.bridal__saree-sub {
+  color: rgba(255, 246, 230, 0.94);
+  font-weight: 500;
+}
+.bridal__lamps {
+  margin-bottom: 8px;
+}
+
+/* Footer: full-bleed dramatic closing silk */
+.footer {
+  min-height: 92svh;
+  padding-bottom: calc(var(--ribbon-h) + 46px);
+}
+
+@media (max-width: 960px) {
+  .hero__ui {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    border-radius: 20px;
+    background: rgba(18, 10, 14, 0.62);
+    border: 1px solid rgba(255, 242, 210, 0.16);
+  }
+  .hero__right {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .hero__portrait-stage {
+    height: 54svh;
+    bottom: 225px;
+  }
+}
+
+@media (max-width: 600px) {
+  .look-piece__img {
+    width: 68px;
+    height: 68px;
+  }
+  .muse__panel {
+    height: 185px;
+  }
+  .muse__panel.is-center {
+    height: 255px;
+  }
 }
 
 /* =========================================================================

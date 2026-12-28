@@ -29,13 +29,13 @@ export const TheRackSection: React.FC = () => {
     [category, isItemVisible]
   );
 
-  // Spring physics states (angle in degrees, angular velocity)
+  // Spring physics states (gentle sway so adjacent drapes never collide/overlap)
   const anglesRef = useRef<number[]>([]);
   const velsRef = useRef<number[]>([]);
   const garmentRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    anglesRef.current = items.map((_, i) => Math.sin(i * 1.4) * 3.5);
+    anglesRef.current = items.map((_, i) => Math.sin(i * 1.4) * 1.8);
     velsRef.current = items.map(() => 0);
   }, [items]);
 
@@ -124,42 +124,57 @@ export const TheRackSection: React.FC = () => {
       <div className="rack__stage">
         <div className="rack__rail" aria-hidden="true" />
         <div className="rack__row">
-          {items.map((g, idx) => (
-            <button
-              key={g.id}
-              ref={(el) => {
-                garmentRefs.current[idx] = el;
-              }}
-              type="button"
-              className="hanger"
-              onMouseEnter={() => nudgeGarment(idx, 9)}
-              onPointerDown={() => nudgeGarment(idx, 11)}
-              onClick={() => openGarment(g)}
-              aria-label={`Inspect ${g.name}, ${formatINR(g.price)}`}
-            >
-              {g.image && g.image.includes('rack-') ? (
-                <img
-                  src={g.image}
-                  alt=""
-                  className="hanger__real-img"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <>
-                  <span className="hanger__hook" aria-hidden="true" />
-                  <span className="hanger__wood" aria-hidden="true" />
-                  <span className="hanger__cloth squircle" style={renderFabricPattern(g)}>
-                    <span className="hanger__zari-hem" style={{ background: g.zari }} />
-                  </span>
-                </>
-              )}
-              <span className="hanger__tag">
-                <strong>{g.name}</strong>
-                <span>{resolveStock(g.id) <= 0 ? 'Sold out' : formatINR(resolvePrice(g.id, g.price))}</span>
-              </span>
-            </button>
-          ))}
+          {items.map((g, idx) => {
+            const hasRealPhoto = Boolean(g.image);
+            return (
+              <button
+                key={g.id}
+                ref={(el) => {
+                  garmentRefs.current[idx] = el;
+                }}
+                type="button"
+                className="hanger"
+                onMouseEnter={() => nudgeGarment(idx, 6)}
+                onPointerDown={() => nudgeGarment(idx, 8)}
+                onClick={() => openGarment(g)}
+                aria-label={`Inspect ${g.name}, ${formatINR(g.price)}`}
+              >
+                {hasRealPhoto && g.image!.includes('rack-') ? (
+                  <img
+                    src={g.image}
+                    alt=""
+                    className="hanger__real-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <>
+                    <span className="hanger__hook" aria-hidden="true" />
+                    <span className="hanger__wood" aria-hidden="true" />
+                    {hasRealPhoto ? (
+                      <span className="hanger__cloth hanger__cloth--photo">
+                        <img
+                          src={g.image}
+                          alt=""
+                          className="hanger__thumb-img"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                    ) : (
+                      <span className="hanger__cloth squircle" style={renderFabricPattern(g)}>
+                        <span className="hanger__zari-hem" style={{ background: g.zari }} />
+                      </span>
+                    )}
+                  </>
+                )}
+                <span className="hanger__tag">
+                  <strong>{g.name}</strong>
+                  <span>{resolveStock(g.id) <= 0 ? 'Sold out' : formatINR(resolvePrice(g.id, g.price))}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

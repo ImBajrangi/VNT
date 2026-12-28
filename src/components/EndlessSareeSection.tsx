@@ -42,10 +42,9 @@ export const EndlessSareeSection: React.FC = () => {
         const u = i / steps;
         const x = -60 + u * (w + 120);
         const wave =
-          Math.sin(u * Math.PI * 2.1 - drift * 0.4) * (h * 0.14) +
-          Math.cos(u * Math.PI * 4.2 + drift * 0.25) * (h * 0.03) +
-          (pointer.y - 0.5) * 28;
-        const y = h * 0.5 + wave;
+          Math.sin(u * Math.PI * 2.0 - drift * 0.35) * (h * 0.06) +
+          (pointer.y - 0.5) * 18;
+        const y = h * 0.64 + wave;
         pts.push({ x, y, tilt: wave / Math.max(1, h) });
       }
 
@@ -147,30 +146,28 @@ export const EndlessSareeSection: React.FC = () => {
           </h2>
         </div>
 
-        {/* Woven portrait panels along the curving cloth */}
+        {/* Floating real model cutouts rising cleanly in front of the glowing ribbon */}
         <div className="muse__panels">
           {[-2, -1, 0, 1, 2].map((rel) => {
             const idx = (activeIdx + rel + items.length) % items.length;
             const silk = items[idx];
             const isCenter = rel === 0;
             const abs = Math.abs(rel);
-            const curveY = Math.sin(rel * 0.85) * 34;
+            const curveY = abs * 22;
 
             return (
               <button
                 key={`${silk.id}-${rel}`}
                 type="button"
-                className={`muse__panel squircle ${isCenter ? 'is-center' : ''}`}
+                className={`muse__panel ${isCenter ? 'is-center' : ''}`}
                 style={{
-                  transform: `translate3d(0, ${curveY}px, 0) scale(${isCenter ? 1.06 : Math.max(0.68, 0.86 - abs * 0.08)})`,
-                  opacity: isCenter ? 1 : Math.max(0.35, 0.72 - abs * 0.18),
-                  borderColor: isCenter ? 'rgba(229,191,106,0.9)' : 'rgba(229,191,106,0.32)',
+                  transform: `translate3d(0, ${curveY}px, 0) scale(${isCenter ? 1.08 : Math.max(0.72, 0.88 - abs * 0.08)})`,
+                  opacity: isCenter ? 1 : Math.max(0.45, 0.78 - abs * 0.16),
                 }}
                 onClick={() => step(rel)}
                 aria-label={`Inspect ${silk.name}`}
               >
-                <SilkPortrait silk={silk} size="card" />
-                {!isCenter && <span className="muse__panel-gold-wash" aria-hidden="true" />}
+                <SilkPortrait silk={silk} size="card" fit="contain" />
               </button>
             );
           })}

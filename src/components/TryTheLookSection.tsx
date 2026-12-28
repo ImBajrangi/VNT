@@ -13,7 +13,7 @@ import { SilkPortrait } from './SilkPortrait';
  */
 export const TryTheLookSection: React.FC = () => {
   const { addToBag } = useStore();
-  const [activeIdx, setActiveIdx] = useState(2);
+  const [activeIdx, setActiveIdx] = useState(0); // Default to Magenta Ensemble matching the 6 real accessory cutouts
   const [focusedPiece, setFocusedPiece] = useState<LookPiece | null>(null);
 
   const count = STYLED_LOOKS.length;
@@ -155,11 +155,15 @@ export const TryTheLookSection: React.FC = () => {
           <div className="trylook__pieces-grid">
             {active.pieces.map((piece) => {
               const isFocused = focusedPiece?.id === piece.id;
+              const pieceVisual =
+                piece.role === 'Saree' && active.image && activeIdx !== 0
+                  ? active.image
+                  : piece.image;
               return (
                 <button
                   key={piece.id}
                   type="button"
-                  className={`look-piece squircle ${isFocused ? 'is-focused' : ''} ${
+                  className={`look-piece ${isFocused ? 'is-focused' : ''} ${
                     focusedPiece && !isFocused ? 'is-muted' : ''
                   }`}
                   onMouseEnter={() => setFocusedPiece(piece)}
@@ -168,9 +172,9 @@ export const TryTheLookSection: React.FC = () => {
                     setFocusedPiece((prev) => (prev?.id === piece.id ? null : piece))
                   }
                 >
-                  {piece.image ? (
+                  {pieceVisual ? (
                     <img
-                      src={piece.image}
+                      src={pieceVisual}
                       alt={piece.name}
                       className="look-piece__img"
                       loading="lazy"
