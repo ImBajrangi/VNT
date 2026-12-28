@@ -132,13 +132,15 @@ export function drawHangingSilk(
   const weft = hexToRgb(weftHex);
   const border = hexToRgb(borderHex);
   const zari = hexToRgb(zariHex);
-
-  const strips = Math.max(48, Math.min(110, Math.round(w / 14)));
-  const stripW = w / strips + 0.8;
   const borderTop = drawBorder ? h * 0.82 : h + 10;
 
-  for (let i = 0; i < strips; i++) {
-    const u = i / strips;
+  // Smooth continuous silk fold gradient (ZERO vertical bar steps!)
+  const stops = 64;
+  const bodyGrad = ctx.createLinearGradient(0, 0, w, 0);
+  const borderGrad = drawBorder ? ctx.createLinearGradient(0, 0, w, 0) : null;
+
+  for (let i = 0; i <= stops; i++) {
+    const u = i / stops;
     const distP = u - pointerX;
     const pointerPush = Math.exp(-(distP * distP) * 18) * (pointerY - 0.5) * 0.65;
 
@@ -146,52 +148,59 @@ export function drawHangingSilk(
       u * Math.PI * 2 * foldCount +
       Math.sin(time * 0.72 + u * 5.2 + seedOffset) * 0.34 +
       pointerPush * 1.4;
-    const slope = Math.cos(phase); // -1..1
-    const height = (Math.sin(phase) + 1) * 0.5; // 0..1
+    const slope = Math.cos(phase);
+    const height = (Math.sin(phase) + 1) * 0.5;
 
-    // Shot silk: crests favour warp, flanks & valleys shift towards weft
-    const shotMix = Math.max(0, Math.min(1, 0.12 + (1 - height) * 0.68 + Math.max(0, -slope) * 0.22));
+    const shotMix = Math.max(0, Math.min(1, 0.14 + (1 - height) * 0.66 + Math.max(0, -slope) * 0.2));
     const base = mixRgb(warp, weft, shotMix);
+    const sheen = Math.pow(Math.max(0, slope * 0.65 + 0.35), 3.6) * 0.34;
+    const shadow = 0.62 + height * 0.36 + Math.max(0, slope) * 0.14;
+    const lit = mixRgb(shadeRgb(base, shadow), zari, sheen * 0.18);
+    bodyGrad.addColorStop(u, rgbString(lit));
 
-    // Anisotropic silk sheen stripe along fold angle
-    const sheen = Math.pow(Math.max(0, slope * 0.65 + 0.35), 4) * 0.38;
-    const shadow = 0.62 + height * 0.34 + Math.max(0, slope) * 0.16;
-    const lit = mixRgb(shadeRgb(base, shadow), zari, sheen * 0.22);
-
-    const x = i * (w / strips);
-    ctx.fillStyle = rgbString(lit);
-    ctx.fillRect(x, 0, stripW, borderTop);
-
-    // Subtle specular crest ribbon
-    if (sheen > 0.16) {
-      ctx.fillStyle = `rgba(255,242,214,${(sheen - 0.12) * 0.36})`;
-      ctx.fillRect(x, 0, stripW * 0.9, borderTop);
+    if (borderGrad) {
+      const bColor = shadeRgb(border, 0.70 + height * 0.38 + sheen * 0.22);
+      borderGrad.addColorStop(u, rgbString(bColor));
     }
+  }
 
-    // Temple border along the bottom hem
-    if (drawBorder) {
-      const bColor = shadeRgb(border, 0.72 + height * 0.36 + sheen * 0.25);
-      ctx.fillStyle = rgbString(bColor);
-      ctx.fillRect(x, borderTop, stripW, h - borderTop);
+  ctx.fillStyle = bodyGrad;
+  ctx.fillRect(0, 0, w, borderTop);
 
-      // Stepped Kanjivaram gopuram / temple sawtooth edge in metallic zari
-      const saw = Math.abs(((u * 38 + seedOffset) % 1) - 0.5) * 2;
-      const toothH = (1 - saw) * (h * 0.045);
-      const zariLit = mixRgb(shadeRgb(zari, 0.75 + height * 0.38), { r: 255, g: 244, b: 205 }, sheen * 0.65);
+  if (drawBorder && borderGrad) {
+    ctx.fillStyle = borderGrad;
+    ctx.fillRect(0, borderTop, w, h - borderTop);
 
-      ctx.fillStyle = rgbString(zariLit);
-      ctx.fillRect(x, borderTop - toothH, stripW, toothH + 4);
-      ctx.fillRect(x, borderTop + 10, stripW, 3);
-      ctx.fillRect(x, borderTop + 20, stripW, 2);
-      ctx.fillRect(x, h - Math.max(10, h * 0.032), stripW, Math.max(5, h * 0.015));
+    // Smooth stepped Kanjivaram temple sawtooth border
+    const teeth = Math.max(24, Math.round(w / 34));
+    const toothW = w / teeth;
+    ctx.fillStyle = rgbString(zari, 0.9);
+    ctx.beginPath();
+    ctx.moveTo(0, borderTop + 2);
+    for (let i = 0; i < teeth; i++) {
+      const x0 = i * toothW;
+      ctx.lineTo(x0 + toothW * 0.5, borderTop - Math.max(12, h * 0.036));
+      ctx.lineTo(x0 + toothW, borderTop + 2);
+    }
+    ctx.closePath();
+    ctx.fill();
 
-      // Border zari diamond band
-      const bandY = borderTop + (h - borderTop) * 0.48;
-      const bandDot = Math.sin(u * Math.PI * 64 + seedOffset) > 0.25;
-      if (bandDot) {
-        ctx.fillStyle = rgbString(zariLit, 0.78);
-        ctx.fillRect(x, bandY - 5, stripW, 10);
-      }
+    ctx.fillRect(0, borderTop + 10, w, 3);
+    ctx.fillRect(0, borderTop + 20, w, 2);
+    ctx.fillRect(0, h - Math.max(10, h * 0.032), w, Math.max(4, h * 0.012));
+
+    // Fine gold zari diamonds along center of border
+    const bandY = borderTop + (h - borderTop) * 0.5;
+    for (let i = 0; i < teeth * 2; i++) {
+      const bx = (i + 0.5) * (toothW * 0.5);
+      ctx.fillStyle = rgbString(zari, 0.72);
+      ctx.beginPath();
+      ctx.moveTo(bx, bandY - 5);
+      ctx.lineTo(bx + 4, bandY);
+      ctx.lineTo(bx, bandY + 5);
+      ctx.lineTo(bx - 4, bandY);
+      ctx.closePath();
+      ctx.fill();
     }
   }
 

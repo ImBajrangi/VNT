@@ -1,111 +1,140 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HERO_SILKS, formatINR } from '../data/catalog';
 import { useSceneStage } from '../lib/stage';
+import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
-import { SilkPortrait } from './SilkPortrait';
 
 /**
- * One Endless Saree — The Muse (Pseudocode #12):
- * Dark theatre room with one wine-crimson silk ribbon curving seamlessly through space,
- * bordered in shimmering zari gold. Panels drift endlessly across the curve; the center
- * panel turns forward into full warmth with its name, price, and Add button.
+ * One Endless Saree — Native GPU CoverFlow Carousel:
+ * - Renders all 8 models with STABLE keys (`key={silk.id}`) so tapping/swiping smoothly
+ *   GLIDES every model along the curve via GPU `translate3d` + `scale` + `opacity` (zero teleporting!).
+ * - Flowing crimson-and-gold silk wave sits cleanly below the neckline (zero lines slicing faces).
+ * - High-contrast controls + dot pagination + pause-on-interact auto-tour.
  */
 export const EndlessSareeSection: React.FC = () => {
-  const { addToBag } = useStore();
-  const [activeIdx, setActiveIdx] = useState(0);
+  const { addToBag, resolvePrice, resolveImage } = useStore();
+  const [activeIdx, setActiveIdx] = useState(4); // Maragatham Court Silk
+  const [paused, setPaused] = useState(false);
   const offsetRef = useRef(0);
-  const dragStart = useRef<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const items = HERO_SILKS;
+  const count = items.length;
   const active = items[activeIdx];
+  const activePrice = resolvePrice(active.id, active.price);
+
+  const step = useCallback(
+    (delta: number, byUser = true) => {
+      if (byUser) setPaused(true);
+      offsetRef.current += delta * 1.1;
+      setActiveIdx((i) => (i + delta + count) % count);
+    },
+    [count]
+  );
+
+  // Gentle auto-advance until user interacts
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => step(1, false), 4600);
+    return () => clearInterval(t);
+  }, [paused, step]);
 
   const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, pointer: { x: number; y: number }) => {
-      // Dark theatre background
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.48, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-      bg.addColorStop(0, '#2A1216');
+    (
+      ctx: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+      time: number,
+      pointer: { x: number; y: number }
+    ) => {
+      const bg = ctx.createRadialGradient(
+        w * 0.5,
+        h * 0.44,
+        30,
+        w * 0.5,
+        h * 0.5,
+        Math.max(w, h) * 0.72
+      );
+      bg.addColorStop(0, '#2F1319');
       bg.addColorStop(0.55, '#170D0E');
       bg.addColorStop(1, '#0C0807');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Sweeping S-curve endless wine-red silk ribbon with metallic zari edges
-      const steps = 120;
-      const ribbonHalf = Math.min(130, h * 0.21);
-      const pts: { x: number; y: number; tilt: number }[] = [];
-      const drift = time * 0.9 + offsetRef.current;
+      // Sweeping silk ribbon anchored low so it flows gracefully behind the sarees, never across faces
+      const steps = 100;
+      const ribbonHalf = Math.min(115, h * 0.16);
+      const drift = time * 0.65 + offsetRef.current;
+      const pts: { x: number; y: number }[] = [];
 
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
         const x = -60 + u * (w + 120);
         const wave =
-          Math.sin(u * Math.PI * 2.0 - drift * 0.35) * (h * 0.06) +
-          (pointer.y - 0.5) * 18;
-        const y = h * 0.64 + wave;
-        pts.push({ x, y, tilt: wave / Math.max(1, h) });
+          Math.sin(u * Math.PI * 2.0 - drift * 0.35) * (h * 0.045) +
+          (pointer.y - 0.5) * 12;
+        const y = h * 0.7 + wave;
+        pts.push({ x, y });
       }
 
-      // Silk body polygon
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
-        const thickness = ribbonHalf * (0.72 + Math.sin((i / steps) * Math.PI) * 0.34);
-        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y - thickness);
-        else ctx.lineTo(pts[i].x, pts[i].y - thickness);
+        const thick = ribbonHalf * (0.78 + Math.sin((i / steps) * Math.PI) * 0.28);
+        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y - thick);
+        else ctx.lineTo(pts[i].x, pts[i].y - thick);
       }
       for (let i = steps; i >= 0; i--) {
-        const thickness = ribbonHalf * (0.72 + Math.sin((i / steps) * Math.PI) * 0.34);
-        ctx.lineTo(pts[i].x, pts[i].y + thickness);
+        const thick = ribbonHalf * (0.78 + Math.sin((i / steps) * Math.PI) * 0.28);
+        ctx.lineTo(pts[i].x, pts[i].y + thick);
       }
       ctx.closePath();
 
-      const silkGrad = ctx.createLinearGradient(0, h * 0.22, w, h * 0.78);
+      const silkGrad = ctx.createLinearGradient(0, h * 0.5, w, h * 0.9);
       silkGrad.addColorStop(0, '#3C0A15');
-      silkGrad.addColorStop(0.28, '#7D1528');
-      silkGrad.addColorStop(0.5, '#A01D34');
+      silkGrad.addColorStop(0.28, '#7A1426');
+      silkGrad.addColorStop(0.5, '#991B31');
       silkGrad.addColorStop(0.75, '#681020');
       silkGrad.addColorStop(1, '#2D0710');
       ctx.fillStyle = silkGrad;
       ctx.fill();
 
-      // Diagonal sheen stripes moving along the cloth
       ctx.save();
       ctx.clip();
-      for (let s = 0; s < 18; s++) {
-        const sx = (((s / 18) * (w + 400) - drift * 42) % (w + 400)) - 200;
-        const sg = ctx.createLinearGradient(sx - 50, 0, sx + 50, 0);
+      for (let s = 0; s < 14; s++) {
+        const sx = (((s / 14) * (w + 400) - drift * 36) % (w + 400)) - 200;
+        const sg = ctx.createLinearGradient(sx - 44, 0, sx + 44, 0);
         sg.addColorStop(0, 'rgba(255,224,160,0)');
         sg.addColorStop(0.5, 'rgba(255,224,160,0.12)');
         sg.addColorStop(1, 'rgba(255,224,160,0)');
         ctx.fillStyle = sg;
-        ctx.fillRect(sx - 50, 0, 100, h);
+        ctx.fillRect(sx - 44, 0, 88, h);
       }
       ctx.restore();
 
-      // Gold zari borders along top & bottom edges of the flowing silk
       const drawEdge = (sign: -1 | 1) => {
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
-          const thickness = ribbonHalf * (0.72 + Math.sin((i / steps) * Math.PI) * 0.34);
-          const ey = pts[i].y + sign * (thickness - 5);
+          const thick = ribbonHalf * (0.78 + Math.sin((i / steps) * Math.PI) * 0.28);
+          const ey = pts[i].y + sign * (thick - 4);
           if (i === 0) ctx.moveTo(pts[i].x, ey);
           else ctx.lineTo(pts[i].x, ey);
         }
         ctx.strokeStyle = '#E5BF6A';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3;
         ctx.stroke();
 
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
-          const thickness = ribbonHalf * (0.72 + Math.sin((i / steps) * Math.PI) * 0.34);
-          const ey = pts[i].y + sign * (thickness - 16);
+          const thick = ribbonHalf * (0.78 + Math.sin((i / steps) * Math.PI) * 0.28);
+          const ey = pts[i].y + sign * (thick - 13);
           if (i === 0) ctx.moveTo(pts[i].x, ey);
           else ctx.lineTo(pts[i].x, ey);
         }
-        ctx.strokeStyle = 'rgba(229,191,106,0.55)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(229,191,106,0.48)';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
       };
       drawEdge(-1);
@@ -114,11 +143,18 @@ export const EndlessSareeSection: React.FC = () => {
     []
   );
 
-  useSceneStage(canvasRef, draw, []);
+  useSceneStage(canvasRef, draw, [], { maxDpr: 1.4 });
 
-  const step = (delta: number) => {
-    offsetRef.current += delta * 1.4;
-    setActiveIdx((i) => (i + delta + items.length) % items.length);
+  const museSwipe = useSwipe({
+    onSwipeLeft: () => step(1),
+    onSwipeRight: () => step(-1),
+  });
+
+  const getRel = (i: number) => {
+    let d = i - activeIdx;
+    if (d > count / 2) d -= count;
+    if (d < -count / 2) d += count;
+    return d;
   };
 
   return (
@@ -126,15 +162,8 @@ export const EndlessSareeSection: React.FC = () => {
       id="muse"
       className="muse"
       aria-labelledby="muse-heading"
-      onPointerDown={(e) => {
-        dragStart.current = e.clientX;
-      }}
-      onPointerUp={(e) => {
-        if (dragStart.current === null) return;
-        const dx = e.clientX - dragStart.current;
-        dragStart.current = null;
-        if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
-      }}
+      onMouseEnter={() => setPaused(true)}
+      {...museSwipe}
     >
       <canvas ref={canvasRef} className="muse__canvas" aria-hidden="true" />
 
@@ -146,76 +175,109 @@ export const EndlessSareeSection: React.FC = () => {
           </h2>
         </div>
 
-        {/* Floating real model cutouts rising cleanly in front of the glowing ribbon */}
-        <div className="muse__panels">
-          {[-2, -1, 0, 1, 2].map((rel) => {
-            const idx = (activeIdx + rel + items.length) % items.length;
-            const silk = items[idx];
-            const isCenter = rel === 0;
+        {/* Stable-key GPU gliding stage — smooth native CoverFlow motion! */}
+        <div className="muse__glide-stage">
+          {items.map((silk, i) => {
+            const rel = getRel(i);
             const abs = Math.abs(rel);
-            const curveY = abs * 22;
+            const isCenter = rel === 0;
+            const visible = abs <= 2;
+            const xPct = rel * 108;
+            const yPx = abs * 20;
+            const scale = isCenter ? 1.06 : Math.max(0.68, 0.82 - (abs - 1) * 0.14);
+            const opacity = !visible ? 0 : isCenter ? 1 : Math.max(0.32, 0.68 - (abs - 1) * 0.28);
 
             return (
               <button
-                key={`${silk.id}-${rel}`}
+                key={silk.id}
                 type="button"
-                className={`muse__panel ${isCenter ? 'is-center' : ''}`}
+                className={`muse__glide-card ${isCenter ? 'is-center' : ''}`}
                 style={{
-                  transform: `translate3d(0, ${curveY}px, 0) scale(${isCenter ? 1.08 : Math.max(0.72, 0.88 - abs * 0.08)})`,
-                  opacity: isCenter ? 1 : Math.max(0.45, 0.78 - abs * 0.16),
+                  transform: `translate3d(calc(-50% + ${xPct}%), ${yPx}px, 0) scale(${scale})`,
+                  opacity,
+                  zIndex: 10 - abs,
+                  pointerEvents: visible ? 'auto' : 'none',
                 }}
-                onClick={() => step(rel)}
-                aria-label={`Inspect ${silk.name}`}
+                onClick={() => {
+                  if (!isCenter) step(rel);
+                }}
+                aria-label={`View ${silk.name}`}
               >
-                <SilkPortrait silk={silk} size="card" fit="contain" />
+                <img
+                  src={resolveImage(silk.id, silk.image)}
+                  alt={isCenter ? silk.name : ''}
+                  className="muse__glide-img"
+                  draggable={false}
+                  decoding="async"
+                />
+                {isCenter && <span className="muse__floor-shadow" aria-hidden="true" />}
               </button>
             );
           })}
         </div>
 
-        <div className="muse__footer">
-          <button
-            type="button"
-            className="round-nav-btn round-nav-btn--inverse"
-            onClick={() => step(-1)}
-            aria-label="Previous woven panel"
-          >
-            <ChevronLeft size={18} />
-          </button>
-
+        <div className="muse__info-bar">
           <div className="muse__meta">
             <h3>{active.name}</h3>
             <p>
-              {active.subtitle} · <strong>{formatINR(active.price)}</strong>
+              {active.subtitle} · <strong>{formatINR(activePrice)}</strong>
             </p>
           </div>
 
-          <PillButton
-            label="Add to bag"
-            activeLabel="Adding..."
-            doneLabel="Added"
-            variant="light"
-            icon="plus"
-            onAction={() =>
-              addToBag({
-                id: active.id,
-                name: active.name,
-                subtitle: active.subtitle,
-                price: active.price,
-                image: active.image,
-                swatch: active.warp,
-              })
-            }
-          />
+          <div className="muse__dots" role="tablist" aria-label="Choose a Muse saree">
+            {items.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={i === activeIdx}
+                aria-label={s.name}
+                className={`muse__dot ${i === activeIdx ? 'is-active' : ''}`}
+                onClick={() => {
+                  setPaused(true);
+                  setActiveIdx(i);
+                }}
+              />
+            ))}
+          </div>
 
-          <button
-            type="button"
-            className="round-nav-btn round-nav-btn--inverse"
-            onClick={() => step(1)}
-            aria-label="Next woven panel"
-          >
-            <ChevronRight size={18} />
-          </button>
+          <div className="muse__footer">
+            <button
+              type="button"
+              className="round-nav-btn muse__arrow"
+              onClick={() => step(-1)}
+              aria-label="Previous saree"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <PillButton
+              label="Add to bag"
+              activeLabel="Adding..."
+              doneLabel="Added"
+              variant="light"
+              icon="plus"
+              onAction={() =>
+                addToBag({
+                  id: active.id,
+                  name: active.name,
+                  subtitle: active.subtitle,
+                  price: activePrice,
+                  image: resolveImage(active.id, active.image),
+                  swatch: active.warp,
+                })
+              }
+            />
+
+            <button
+              type="button"
+              className="round-nav-btn muse__arrow"
+              onClick={() => step(1)}
+              aria-label="Next saree"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

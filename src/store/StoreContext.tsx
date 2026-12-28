@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
+import { BRAND, type StoreContact } from '../data/brand';
 import { cacheGet, cacheSet } from '../lib/cache';
 import { fetchLiveCatalog, getCachedCatalog, type CatalogItemOverride } from '../lib/liveCatalog';
 
@@ -58,6 +59,7 @@ interface StoreContextValue {
   resolveImage: (id: string, fallback?: string) => string | undefined;
   isItemVisible: (id: string) => boolean;
   liveBanner: string | null;
+  contact: StoreContact;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -77,6 +79,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [liveBanner, setLiveBanner] = useState<string | null>(
     () => getCachedCatalog().storeBanner || null
   );
+  const [contact, setContact] = useState<StoreContact>(() => ({
+    ...BRAND.defaultContact,
+    ...(getCachedCatalog().contact || {}),
+  }));
 
   useEffect(() => {
     let active = true;
@@ -84,6 +90,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (!active) return;
       setOverrides(payload.items || {});
       if (payload.storeBanner) setLiveBanner(payload.storeBanner);
+      if (payload.contact) {
+        setContact({ ...BRAND.defaultContact, ...payload.contact });
+      }
     });
     return () => {
       active = false;
@@ -264,6 +273,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       resolveImage,
       isItemVisible,
       liveBanner,
+      contact,
     }),
     [
       bag,
@@ -291,6 +301,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       resolveImage,
       isItemVisible,
       liveBanner,
+      contact,
     ]
   );
 

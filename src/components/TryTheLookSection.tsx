@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { STYLED_LOOKS, formatINR, type LookPiece } from '../data/catalog';
+import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 import { SilkPortrait } from './SilkPortrait';
@@ -30,6 +31,11 @@ export const TryTheLookSection: React.FC = () => {
     setActiveIdx((i) => (i + delta + count) % count);
   };
 
+  const swipe = useSwipe({
+    onSwipeLeft: () => shift(1),
+    onSwipeRight: () => shift(-1),
+  });
+
   const getRelOffset = (idx: number) => {
     let diff = idx - activeIdx;
     if (diff > count / 2) diff -= count;
@@ -52,8 +58,8 @@ export const TryTheLookSection: React.FC = () => {
       </div>
 
       <div className="trylook__stage">
-        {/* Left: Depth Line-up */}
-        <div className="trylook__lineup">
+        {/* Left: Depth Line-up (Swipeable left/right) */}
+        <div className="trylook__lineup" {...swipe} style={{ touchAction: 'pan-y' }}>
           <div className="trylook__models">
             {STYLED_LOOKS.map((look, idx) => {
               const offset = getRelOffset(idx);

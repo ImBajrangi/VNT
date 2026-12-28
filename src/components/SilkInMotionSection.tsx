@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { ALL_SAREES, MOTION_REELS, formatINR } from '../data/catalog';
+import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 import { SilkPortrait } from './SilkPortrait';
@@ -56,6 +57,14 @@ export const SilkInMotionSection: React.FC = () => {
   const linkedSaree = activeStory
     ? ALL_SAREES.find((s) => s.id === activeStory.sareeId) || ALL_SAREES[0]
     : null;
+
+  const storySwipe = useSwipe({
+    onSwipeLeft: () =>
+      setStoryIdx((i) => (i === null ? null : (i + 1) % MOTION_REELS.length)),
+    onSwipeRight: () =>
+      setStoryIdx((i) => (i === null ? null : (i - 1 + MOTION_REELS.length) % MOTION_REELS.length)),
+    onSwipeDown: () => setStoryIdx(null),
+  });
 
   return (
     <section id="reels" className="reels" aria-labelledby="reels-heading">
@@ -161,10 +170,10 @@ export const SilkInMotionSection: React.FC = () => {
 
             <div
               className="story-visual"
+              style={{ touchAction: 'none' }}
               onMouseDown={() => setPaused(true)}
               onMouseUp={() => setPaused(false)}
-              onTouchStart={() => setPaused(true)}
-              onTouchEnd={() => setPaused(false)}
+              {...storySwipe}
             >
               <SilkPortrait silk={{ ...linkedSaree, image: activeStory.image || linkedSaree.image }} size="arch" fit="cover" />
               <div className="story-tap-zones">

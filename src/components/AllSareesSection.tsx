@@ -1,10 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, SlidersHorizontal, X } from 'lucide-react';
 import { ALL_SAREES, formatINR } from '../data/catalog';
 import { cacheGet, cacheSet } from '../lib/cache';
+import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 import { SilkPortrait } from './SilkPortrait';
+
+const COLOR_HEX: Record<string, string> = {
+  Magenta: '#9E1162',
+  Red: '#8C1526',
+  Marigold: '#D07A18',
+  Teal: '#0C6F73',
+  Green: '#0D6A44',
+  Violet: '#5B1B6E',
+  Ivory: '#E8DFCC',
+  Gold: '#C8921F',
+};
 
 const KINDS = ['All', 'Kanjivaram', 'Banarasi', 'Bridal', 'Soft Silk', 'Tissue', 'Organza'] as const;
 const PRICE_BANDS = [
@@ -35,6 +47,10 @@ export const AllSareesSection: React.FC = () => {
   const [color, setColor] = useState<string>('All');
   const [priceBand, setPriceBand] = useState<string>('all');
   const [index, setIndex] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (kind !== 'All' ? 1 : 0) + (color !== 'All' ? 1 : 0) + (priceBand !== 'all' ? 1 : 0);
 
   const colors = useMemo(() => {
     const uniq = Array.from(new Set(ALL_SAREES.map((s) => s.colorFamily)));
@@ -81,6 +97,11 @@ export const AllSareesSection: React.FC = () => {
     setIndex((i) => (i + delta + filtered.length) % filtered.length);
   };
 
+  const arcSwipe = useSwipe({
+    onSwipeLeft: () => shift(1),
+    onSwipeRight: () => shift(-1),
+  });
+
   const getOffset = (i: number) => {
     const n = filtered.length;
     if (n <= 1) return 0;
@@ -119,55 +140,90 @@ export const AllSareesSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="archive__filters">
-        <div className="chip-row" role="group" aria-label="Filter by weave kind">
-          {KINDS.map((k) => {
-            const enabled = canPickKind(k);
-            return (
-              <button
-                key={k}
-                type="button"
-                className={`chip squircle ${kind === k ? 'is-active' : ''}`}
-                disabled={!enabled && kind !== k}
-                onClick={() => {
-                  setKind(k);
-                  cacheSet('filter_kind', k);
-                  setIndex(0);
-                }}
-              >
-                {k}
-              </button>
-            );
-          })}
+      {/* Clean, labeled, everyday-friendly filter bar (collapsed behind one button on mobile!) */}
+      <div className="archive__filter-bar">
+        <button
+          type="button"
+          className="archive__mobile-toggle squircle"
+          onClick={() => setFiltersOpen((o) => !o)}
+          aria-expanded={filtersOpen}
+        >
+          {filtersOpen ? <X size={15} /> : <SlidersHorizontal size={15} />}
+          <span>{filtersOpen ? 'Hide Filters' : 'Filter Sarees'}</span>
+          {activeFilterCount > 0 && (
+            <span className="archive__filter-badge">{activeFilterCount}</span>
+          )}
+        </button>
+
+        <div className="archive__quick-count">
+          <strong>{filtered.length}</strong> sarees found
+        </div>
+      </div>
+
+      <div className={`archive__filters ${filtersOpen ? 'is-open' : ''}`}>
+        <div className="filter-group">
+          <span className="filter-group__label">Fabric</span>
+          <div className="chip-row" role="group" aria-label="Filter by fabric style">
+            {KINDS.map((k) => {
+              const enabled = canPickKind(k);
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className={`chip squircle ${kind === k ? 'is-active' : ''}`}
+                  disabled={!enabled && kind !== k}
+                  onClick={() => {
+                    setKind(k);
+                    cacheSet('filter_kind', k);
+                    setIndex(0);
+                  }}
+                >
+                  {k === 'All' ? 'All Fabrics' : k}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="chip-row chip-row--secondary">
-          <div className="color-chips" role="group" aria-label="Filter by colour">
+        <div className="filter-group">
+          <span className="filter-group__label">Colour</span>
+          <div className="chip-row" role="group" aria-label="Filter by colour">
             {colors.map((c) => {
               const enabled = canPickColor(c);
+              const hex = COLOR_HEX[c];
               return (
                 <button
                   key={c}
                   type="button"
-                  className={`chip chip--sm squircle ${color === c ? 'is-active' : ''}`}
+                  className={`chip chip--color squircle ${color === c ? 'is-active' : ''}`}
                   disabled={!enabled && color !== c}
                   onClick={() => {
                     setColor(c);
                     setIndex(0);
                   }}
                 >
-                  {c}
+                  {hex && (
+                    <span
+                      className="color-dot"
+                      style={{ background: hex }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{c === 'All' ? 'Any Colour' : c}</span>
                 </button>
               );
             })}
           </div>
-          <div className="price-chips" role="group" aria-label="Filter by price">
+        </div>
+
+        <div className="filter-group">
+          <span className="filter-group__label">Budget</span>
+          <div className="chip-row" role="group" aria-label="Filter by budget">
             {PRICE_BANDS.map((b) => (
               <button
                 key={b.id}
                 type="button"
-                className={`chip chip--sm squircle ${priceBand === b.id ? 'is-active' : ''}`}
+                className={`chip squircle ${priceBand === b.id ? 'is-active' : ''}`}
                 onClick={() => {
                   setPriceBand(b.id);
                   setIndex(0);
@@ -178,10 +234,37 @@ export const AllSareesSection: React.FC = () => {
             ))}
           </div>
         </div>
+
+        {activeFilterCount > 0 && (
+          <div className="filter-clear-row">
+            <button
+              type="button"
+              className="link-reset"
+              onClick={() => {
+                setKind('All');
+                cacheSet('filter_kind', 'All');
+                setColor('All');
+                setPriceBand('all');
+                setIndex(0);
+              }}
+            >
+              Clear all filters
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Endless Arc Wheel Stage */}
-      <div className="archive__arc-wrap">
+      {/* Endless Arc Wheel Stage (swipeable + keyboard arrows) */}
+      <div
+        className="archive__arc-wrap"
+        style={{ touchAction: 'pan-y' }}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') shift(1);
+          if (e.key === 'ArrowLeft') shift(-1);
+        }}
+        {...arcSwipe}
+      >
         <div className="archive__arc">
           {filtered.map((saree, idx) => {
             const offset = getOffset(idx);
@@ -218,15 +301,39 @@ export const AllSareesSection: React.FC = () => {
                 <div
                   className="arc-card__silk squircle"
                   style={{
-                    background: `linear-gradient(155deg, ${saree.warp} 0%, ${saree.weft} 72%, ${saree.border} 100%)`,
+                    background: `radial-gradient(ellipse 72% 62% at 50% 28%, rgba(255,244,218,0.28) 0%, transparent 62%), linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.08) 18%, rgba(0,0,0,0.16) 44%, rgba(255,255,255,0.07) 70%, rgba(0,0,0,0.26) 100%), linear-gradient(155deg, ${saree.warp} 0%, ${saree.weft} 72%, ${saree.border} 100%)`,
                     borderColor: saree.zari,
                   }}
                 >
+                  {/* Engraved antique-gold temple mandala halo */}
+                  <svg
+                    viewBox="0 0 200 200"
+                    className={`arc-card__mandala ${isCenter ? 'is-spinning' : ''}`}
+                    style={{ color: saree.zari }}
+                    aria-hidden="true"
+                  >
+                    <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.55" />
+                    <circle cx="100" cy="100" r="76" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.4" />
+                    <circle cx="100" cy="100" r="56" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.32" />
+                    {Array.from({ length: 16 }).map((_, i) => (
+                      <path
+                        key={i}
+                        d="M100 18 Q106 34 100 44 Q94 34 100 18Z"
+                        fill="currentColor"
+                        opacity="0.28"
+                        transform={`rotate(${i * 22.5} 100 100)`}
+                      />
+                    ))}
+                  </svg>
+
+                  {/* Soft studio floor contact shadow beneath sandals */}
+                  <span className="arc-card__floor" aria-hidden="true" />
                   <span
-                    className={`arc-card__halo ${isCenter ? 'is-spinning' : ''}`}
-                    style={{ borderColor: saree.zari }}
+                    className="arc-card__zari-hem"
+                    style={{ background: saree.zari }}
                     aria-hidden="true"
                   />
+
                   <div className="arc-card__portrait">
                     <SilkPortrait silk={{ ...saree, image: liveImage }} size="card" />
                   </div>

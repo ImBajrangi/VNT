@@ -3118,6 +3118,1365 @@ footer[id] {
   }
 }
 
+/* Six Moods using Claude's width-preserving ArchCurtain */
+.moods__row--curtains {
+  align-items: flex-end;
+  height: auto;
+  gap: clamp(10px, 1.4vw, 18px);
+}
+.arch-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: flex-grow 380ms var(--ease-out);
+}
+.arch-slot.is-open {
+  flex-grow: 1.55;
+}
+.arch-slot__stage {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+}
+.arch-slot__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+.arch-slot__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 10, 8, 0) 45%, rgba(16, 10, 8, 0.72) 100%);
+  pointer-events: none;
+}
+.arch-slot__cta {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 14px;
+  z-index: 4;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.arch-slot__cta.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+.arch-slot__cta p {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #FFFDF9;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+@media (max-width: 760px) {
+  .moods__row--curtains {
+    overflow-x: auto;
+    padding: 0 16px;
+    scrollbar-width: none;
+  }
+  .arch-slot {
+    flex: 0 0 155px;
+  }
+  .arch-slot.is-open {
+    flex: 0 0 225px;
+  }
+}
+
+/* Upgraded Interactive Canvas2D Handloom */
+.loom__layout--canvas {
+  grid-template-columns: 0.88fr 1.12fr;
+  align-items: start;
+}
+.loom__part-tags {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.loom__part-chip {
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.loom__part-role {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+.loom__part-chip strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loom__progress {
+  width: 100%;
+  height: 7px;
+  margin: 4px 0 16px;
+  accent-color: var(--accent);
+}
+.loom__btn-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.loom__btn-grid .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.loom__canvas-wrap {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.loom__canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (max-width: 1024px) {
+  .loom__layout--canvas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================================
+   Locked-60fps Hero & Zero-CLS Six Moods Arches
+   ========================================================================= */
+.hero-silk-gpu {
+  height: 100svh;
+  min-height: 620px;
+  max-height: 980px;
+  contain: layout paint;
+}
+.hero-silk-gpu__sheen {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 65% at 50% 34%, rgba(255, 240, 206, 0.24) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(14, 6, 12, 0.14) 0%, rgba(14, 6, 12, 0) 45%, rgba(14, 6, 12, 0.56) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-silk-gpu__border {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15svh;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-model-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  transform: translate3d(16px, 0, 0) scale(0.985);
+  transition: opacity 280ms var(--ease-out), transform 360ms var(--ease-out);
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(14, 4, 8, 0.34));
+  will-change: transform, opacity;
+}
+.hero-model-img.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Six Moods: ALL 6 arches share identical LOCKED height — ZERO page jump / shrink / expand! */
+.moods__row--curtains {
+  align-items: stretch;
+  height: clamp(390px, 56svh, 490px);
+  gap: clamp(10px, 1.3vw, 18px);
+}
+.arch-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Zero flex-grow animation so the page NEVER shifts or jumps! */
+}
+.arch-slot.is-open {
+  flex: 1 1 0;
+}
+.arch-slot__stage {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+}
+.arch-curtain-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.arch-curtain-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1B120E;
+}
+.arch-curtain-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Polished Full-Span Brass Rack (Zero broken rail, zero white boxes, level labels) */
+.rack__stage {
+  position: relative;
+  width: 100%;
+  margin: 14px auto 26px;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.rack__row {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 36px 28px 18px;
+  min-width: 100%;
+  justify-content: safe center;
+}
+.rack__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  height: 9px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #F0CE7C 0%, #B98732 52%, #724F19 100%);
+  box-shadow: 0 6px 14px rgba(23, 18, 14, 0.25);
+  pointer-events: none;
+  z-index: 0;
+}
+.hanger {
+  position: relative;
+  z-index: 1;
+  width: 148px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hanger__swing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 244px;
+  transform-origin: center top;
+  will-change: transform;
+}
+.hanger__piece-wrap,
+.hanger__drape-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+.hanger__hook {
+  width: 18px;
+  height: 24px;
+  border: 3px solid #A87A2B;
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  margin-top: -12px;
+  flex-shrink: 0;
+}
+.hanger__wood {
+  width: 96px;
+  height: 11px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #A26E3C, #6A4322);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+.hanger__cloth {
+  position: relative;
+  width: 108px;
+  height: 214px;
+  border-radius: 4px 4px 10px 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 28px -14px rgba(23, 18, 14, 0.42);
+}
+.hanger__zari-hem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  height: 11px;
+  opacity: 0.92;
+  box-shadow: 0 -2px 0 rgba(255, 240, 195, 0.45);
+}
+.hanger__real-img {
+  width: 146px;
+  height: 242px;
+  margin-top: -18px;
+  object-fit: contain;
+  object-position: center top;
+  filter: drop-shadow(0 18px 22px rgba(23, 18, 14, 0.28));
+}
+.hanger__piece-img {
+  width: 132px;
+  height: 168px;
+  margin-top: 8px;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 14px 18px rgba(23, 18, 14, 0.24));
+}
+.hanger__tag {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  transform: none !important;
+}
+.hanger__tag strong {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  max-width: 144px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.hanger__tag span {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.hero-silk-locked {
+  height: 100svh;
+  min-height: 620px;
+  max-height: 980px;
+  contain: layout paint;
+}
+.hero-cutout-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 18px 28px rgba(14, 4, 8, 0.34));
+  pointer-events: none;
+}
+
+/* Silky editorial Hero model cross-dissolve (never slices faces/arms) */
+.hero-cutout-img--fade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  transform: translate3d(12px, 6px, 0) scale(0.985);
+  transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-out);
+  filter: drop-shadow(0 18px 30px rgba(14, 4, 8, 0.36));
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.hero-cutout-img--fade.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Polished Floating Navigation Pill Bar */
+.fnav {
+  background: #1B1310;
+  padding: 5px 7px;
+  gap: 8px;
+  box-shadow: 0 14px 36px -10px rgba(16, 10, 8, 0.54), 0 0 0 1px rgba(229, 191, 106, 0.32);
+}
+.fnav__logo {
+  padding: 2px 10px 2px 6px;
+}
+.fnav__logo-img {
+  height: 30px;
+}
+.fnav__link {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: rgba(250, 246, 238, 0.82);
+}
+.fnav__link:hover:not(.is-active) {
+  color: #FFFDF9;
+}
+.fnav__pill {
+  background: linear-gradient(120deg, #E8C575 0%, #C79538 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.fnav__icon-btn {
+  width: 34px;
+  height: 34px;
+  background: rgba(250, 246, 238, 0.06);
+  border-color: rgba(229, 191, 106, 0.26);
+}
+.fnav__cta {
+  height: 34px;
+  padding: 0 3px 0 14px;
+  background: linear-gradient(120deg, #961F33 0%, #761425 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.2);
+}
+.fnav__cta-dot {
+  width: 28px;
+  height: 28px;
+}
+.fnav__progress {
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  opacity: 0.9;
+}
+
+/* Polished Luxury Heritage Footer */
+.footer__content {
+  width: min(1240px, 100% - 48px);
+  gap: 38px;
+}
+.footer__brand-stage {
+  padding-bottom: 12px;
+}
+.footer__crest-img {
+  width: min(210px, 52vw);
+  margin-bottom: 14px;
+}
+.footer__estd {
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  color: rgba(255, 240, 204, 0.88);
+}
+.footer__grid {
+  padding: 32px 0 28px;
+  border-top: 1px solid rgba(246, 228, 184, 0.2);
+  border-bottom: 1px solid rgba(246, 228, 184, 0.14);
+  gap: 36px;
+}
+.footer__col h4 {
+  font-size: 0.73rem;
+  letter-spacing: 0.16em;
+  margin-bottom: 14px;
+}
+.footer__col ul {
+  gap: 10px;
+}
+.footer__col a:hover,
+.footer__link-btn:hover {
+  color: var(--gold-bright);
+}
+.footer__form {
+  max-width: 440px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(20, 6, 10, 0.56);
+  border: 1px solid rgba(229, 191, 106, 0.34);
+  gap: 6px;
+}
+.footer__form input {
+  background: transparent;
+  border: none;
+  min-height: 40px;
+  padding: 0 16px;
+  outline: none;
+}
+.footer__sub-btn {
+  min-height: 40px;
+  padding: 0 22px;
+  background: linear-gradient(120deg, #ECC97A 0%, #C99638 100%);
+  color: #1A110E;
+}
+.footer__bottom {
+  border-top: none;
+  padding-top: 0;
+  font-size: 0.78rem;
+  color: rgba(255, 242, 214, 0.72);
+}
+
+/* Engraved temple-lotus mandala halo + grounded floor depth on arc cards */
+.arc-card__mandala {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 172px;
+  height: 172px;
+  margin-left: -86px;
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 280ms var(--ease-out);
+}
+.arc-card.is-center .arc-card__mandala {
+  opacity: 0.72;
+}
+.arc-card__mandala.is-spinning {
+  animation: spin 38s linear infinite;
+}
+.arc-card__floor {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: 8px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse, rgba(14, 6, 8, 0.52) 0%, transparent 72%);
+  pointer-events: none;
+}
+.arc-card__zari-hem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.arc-card__portrait {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* Physical brass clips & tight shoulder seating so Rack pieces never float! */
+.hanger__clips {
+  position: relative;
+  z-index: 2;
+  width: 78px;
+  display: flex;
+  justify-content: space-between;
+  margin-top: -2px;
+  margin-bottom: -14px;
+}
+.hanger__clips span {
+  width: 10px;
+  height: 28px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8B6120 0%, #E7C16C 50%, #78521A 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+}
+.hanger__piece-wrap.is-folded .hanger__piece-img {
+  width: 126px;
+  height: 152px;
+  margin-top: -14px;
+  object-fit: cover;
+  border-radius: 4px 4px 6px 6px;
+}
+.hanger__piece-wrap.is-blouse .hanger__wood {
+  width: 82px;
+  margin-bottom: -18px;
+  position: relative;
+  z-index: 0;
+}
+.hanger__piece-wrap.is-blouse .hanger__piece-img {
+  position: relative;
+  z-index: 1;
+  width: 146px;
+  height: 170px;
+  margin-top: -26px;
+  object-fit: contain;
+}
+
+/* =========================================================================
+   Mobile Customer-First Layout (<= 760px)
+   Eliminates wasted vertical space, dead bands, wrapped chip stacks,
+   and oversized min-heights so every screen feels native & effortless.
+   ========================================================================= */
+@media (max-width: 760px) {
+  .sec-head {
+    width: calc(100% - 28px);
+    margin-bottom: 14px;
+  }
+  .sec-title {
+    font-size: clamp(1.75rem, 7.6vw, 2.25rem);
+  }
+  .sec-aside {
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+  .eyebrow {
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+  }
+
+  /* Kill forced full-screen empty bands on mobile content sections */
+  .moods,
+  .trylook,
+  .muse,
+  .archive,
+  .rack,
+  .reels,
+  .bridal,
+  .loom,
+  .footer {
+    min-height: auto !important;
+    padding: 44px 0 calc(var(--ribbon-h) + 32px) !important;
+  }
+
+  /* Hero: clean edge-to-edge saree view, compact bottom bar, zero bulky card */
+  .hero-silk-locked {
+    height: 100svh;
+    min-height: 580px;
+    max-height: 860px;
+    padding: 64px 0 calc(var(--ribbon-h) + 12px);
+    justify-content: flex-end;
+  }
+  .hero__headline {
+    padding: 68px 16px 0;
+    align-items: flex-start;
+  }
+  .hero__headline-left,
+  .hero__headline-right {
+    font-size: clamp(2rem, 9.6vw, 2.8rem);
+    line-height: 0.92;
+  }
+  .hero__portrait-stage {
+    height: 56svh;
+    width: 78vw;
+    bottom: calc(var(--ribbon-h) + 150px);
+  }
+  .hero__ui {
+    width: calc(100% - 20px);
+    margin: 0 auto;
+    padding: 12px 14px;
+    gap: 10px;
+    border-radius: 18px;
+    background: rgba(18, 8, 12, 0.56);
+    border: 1px solid rgba(255, 240, 208, 0.16);
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero__left {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero__desc {
+    display: none; /* Keep mobile hero uncluttered so the saree breathes! */
+  }
+  .hero__ctas {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .hero__ctas .pill-btn {
+    flex: 1;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 3px 3px 3px 12px;
+    font-size: 0.78rem;
+  }
+  .hero__right {
+    align-items: stretch;
+    text-align: left;
+    gap: 8px;
+  }
+  .hero__swatches {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .hero__swatch-list {
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+  .hero__swatch-list::-webkit-scrollbar {
+    display: none;
+  }
+  .hero__swatch {
+    width: 28px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+  .hero__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero__silk-name {
+    font-size: 1.08rem;
+  }
+  .hero__silk-sub {
+    font-size: 0.78rem;
+    margin: 0;
+  }
+  .hero__bag-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .hero__bag-row .pill-btn {
+    flex: 1;
+    min-height: 42px;
+  }
+  .hero__heart {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* Six Moods: horizontal swipe gallery with peeking arches */
+  .moods__row--curtains {
+    height: 340px !important;
+    padding: 0 16px;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .moods__row--curtains::-webkit-scrollbar {
+    display: none;
+  }
+  .arch-slot,
+  .arch-slot.is-open {
+    flex: 0 0 185px;
+    scroll-snap-align: center;
+  }
+  .arch-slot__cta p {
+    font-size: 0.76rem;
+    margin-bottom: 6px;
+  }
+  .arch-slot__cta .pill-btn {
+    min-height: 36px;
+    font-size: 0.76rem;
+    padding: 3px 3px 3px 12px;
+  }
+
+  /* Try the Look: compact model + sleek 2-col accessory grid */
+  .trylook__stage {
+    width: calc(100% - 24px);
+    gap: 16px;
+  }
+  .trylook__models {
+    height: 310px;
+  }
+  .trylook__model {
+    width: 215px;
+  }
+  .trylook__pieces-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .look-piece {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .look-piece__img {
+    width: 62px;
+    height: 62px;
+  }
+  .look-piece__name {
+    font-size: 0.78rem;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .trylook__bundle {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .trylook__bundle .pill-btn {
+    width: 100%;
+  }
+
+  /* The Muse: crisp center model, clean footer controls */
+  .muse__inner {
+    gap: 16px;
+  }
+  .muse__panel {
+    height: 165px;
+  }
+  .muse__panel.is-center {
+    height: 250px;
+  }
+  .muse__footer {
+    gap: 10px;
+  }
+  .muse__meta {
+    min-width: 140px;
+    order: -1;
+    width: 100%;
+  }
+
+  /* All Sarees: single-line scrollable filter strips (reclaims ~180px!) */
+  .archive__filters {
+    width: 100%;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .archive__filters .chip-row,
+  .archive__filters .color-chips,
+  .archive__filters .price-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 14px;
+    scrollbar-width: none;
+  }
+  .archive__filters .chip-row::-webkit-scrollbar,
+  .archive__filters .color-chips::-webkit-scrollbar,
+  .archive__filters .price-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .archive__filters .chip-row--secondary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .archive__arc {
+    height: 360px;
+  }
+  .arc-card {
+    width: 210px;
+    padding: 8px;
+  }
+  .arc-card__silk {
+    height: 205px;
+  }
+
+  /* The Rack: crisp mobile swipe, no thick scrollbar */
+  .rack__stage {
+    padding: 0 8px;
+    margin: 4px auto 14px;
+    scrollbar-width: none;
+  }
+  .rack__stage::-webkit-scrollbar {
+    display: none;
+  }
+  .rack__row {
+    gap: 18px;
+    padding: 32px 16px 12px;
+  }
+  .hanger {
+    width: 132px;
+  }
+  .hanger__swing {
+    height: 212px;
+  }
+  .hanger__real-img {
+    width: 130px;
+    height: 210px;
+  }
+  .rack__tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 0 14px;
+    scrollbar-width: none;
+  }
+  .rack__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Silk in Motion: clean peeking card strip */
+  .reels__strip {
+    justify-content: flex-start;
+    padding: 6px 14px;
+    gap: 12px;
+  }
+  .reel-card {
+    width: 168px;
+  }
+  .reel-card.is-center {
+    width: 192px;
+  }
+
+  /* Bridal Sanctum: tight vertical flow so lamps show immediately */
+  .bridal__grid {
+    width: calc(100% - 28px);
+    gap: 14px;
+  }
+  .bridal__desc {
+    font-size: 0.86rem;
+    margin: 8px auto 12px;
+  }
+  .bridal__marigold-arch {
+    width: clamp(195px, 56vw, 240px);
+  }
+  .bridal__saree-title {
+    font-size: 1.45rem;
+  }
+  .bridal__saree-price {
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+  }
+  .bridal__lamps {
+    width: 100%;
+    padding: 0 14px;
+    margin-top: 14px;
+    justify-content: flex-start;
+    gap: 12px;
+    scrollbar-width: none;
+  }
+  .bridal__lamps::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The Loom: canvas FIRST so mobile shoppers tap & weave immediately! */
+  .loom__layout--canvas {
+    width: calc(100% - 24px);
+    gap: 18px;
+  }
+  .loom__canvas-wrap {
+    order: -1;
+    max-width: 340px;
+  }
+  .loom__swatches {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+    gap: 10px;
+  }
+  .loom__swatches::-webkit-scrollbar {
+    display: none;
+  }
+  .loom__swatch {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .loom__btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .loom__btn-grid .pill-btn,
+  .loom__btn-grid .chip {
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+  }
+
+  /* Footer: compact 2-column links, zero empty maroon void */
+  .footer__content {
+    width: calc(100% - 28px);
+    gap: 22px;
+  }
+  .footer__crest-img {
+    width: 155px;
+    margin-bottom: 8px;
+  }
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+    padding: 20px 0;
+  }
+  .footer__col--wide {
+    grid-column: 1 / -1;
+  }
+  .footer__form {
+    max-width: 100%;
+  }
+  .footer__bottom {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.72rem;
+  }
+}
+
+/* Intuitive Labeled Filters with Real Colour Dots + Collapsible Mobile Tray */
+.archive__filter-bar {
+  display: none;
+}
+.archive__filters {
+  width: min(1320px, 100% - 48px);
+  margin: 0 auto 18px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.filter-group {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.filter-group__label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+.chip--color {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 9px;
+}
+.color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(23, 18, 14, 0.22);
+  flex-shrink: 0;
+}
+.chip.is-active .color-dot {
+  border-color: rgba(255, 255, 255, 0.75);
+}
+.filter-clear-row {
+  padding-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+}
+.archive__mobile-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.archive__filter-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #FFFDF9;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.archive__quick-count {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 760px) {
+  .archive__filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    margin-bottom: 10px;
+  }
+  .archive__filters {
+    display: none;
+    width: calc(100% - 28px);
+    margin: 0 auto 12px;
+    padding: 12px 14px;
+  }
+  .archive__filters.is-open {
+    display: flex;
+  }
+  .filter-group {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .archive__filters .chip-row {
+    padding: 0;
+  }
+}
+
+/* Native GPU-gliding CoverFlow stage for The Muse */
+.muse__glide-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(290px, 46svh, 430px);
+  overflow: hidden;
+}
+.muse__glide-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  width: clamp(190px, 24vw, 290px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.muse__glide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 18px 28px rgba(8, 2, 4, 0.62));
+  pointer-events: none;
+}
+.muse__floor-shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 2px;
+  height: 16px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58) 0%, transparent 72%);
+  pointer-events: none;
+}
+.muse__info-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+.muse__dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.muse__dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: rgba(250, 247, 242, 0.34);
+  cursor: pointer;
+  transition: width 240ms var(--ease-out), background-color 240ms var(--ease-out);
+}
+.muse__dot.is-active {
+  width: 24px;
+  background: var(--gold-bright);
+}
+.muse__arrow {
+  background: rgba(20, 10, 12, 0.86);
+  border-color: rgba(229, 191, 106, 0.58);
+  color: #FFFDF9;
+}
+.muse__arrow:hover {
+  background: #33181E;
+}
+
+@media (max-width: 760px) {
+  .muse__glide-stage {
+    height: 280px;
+  }
+  .muse__glide-card {
+    width: 195px;
+  }
+}
+
+/* Monumental Hero & Muse model proportions — commanding scale WITH clean head clearance under navbar */
+.hero__portrait-stage {
+  width: min(560px, 46vw);
+  height: calc(100svh - var(--ribbon-h) - 82px);
+  max-height: 760px;
+  bottom: calc(var(--ribbon-h) + 4px);
+}
+.hero-cutout-img--fade.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.02);
+  transform-origin: center bottom;
+}
+.hero-cutout-img--fade {
+  transform: translate3d(14px, 6px, 0) scale(0.99);
+  transform-origin: center bottom;
+}
+.muse__glide-stage {
+  height: clamp(340px, 52svh, 500px);
+}
+.muse__glide-card {
+  width: clamp(230px, 28vw, 340px);
+}
+.arc-card__silk {
+  height: 270px;
+}
+.archive__arc {
+  height: 455px;
+}
+.arc-card {
+  width: 260px;
+}
+
+@media (max-width: 760px) {
+  .hero__headline {
+    padding: 68px 14px 0;
+  }
+  .hero__headline-left,
+  .hero__headline-right {
+    font-size: clamp(1.65rem, 7.6vw, 2.3rem);
+  }
+  .hero__portrait-stage {
+    width: 92vw;
+    height: calc(100svh - var(--ribbon-h) - 244px);
+    min-height: 300px;
+    max-height: 520px;
+    bottom: calc(var(--ribbon-h) + 158px);
+  }
+  .hero-cutout-img--fade.is-active {
+    transform: translate3d(0, 0, 0) scale(1.0);
+  }
+  .muse__glide-stage {
+    height: 340px;
+  }
+  .muse__glide-card {
+    width: 250px;
+  }
+  .arc-card {
+    width: 235px;
+  }
+  .arc-card__silk {
+    height: 242px;
+  }
+  .archive__arc {
+    height: 410px;
+  }
+}
+
+/* Local Boutique Contact & WhatsApp Ordering Actions */
+.contact-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+.contact-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wa-btn,
+.call-btn,
+.group-btn,
+.footer__outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.wa-btn {
+  background: #1B8749;
+  color: #FFFDF9;
+}
+.wa-btn:hover {
+  background: #156C3A;
+}
+.call-btn {
+  background: var(--accent);
+  color: #FFFDF9;
+}
+.group-btn {
+  background: var(--bg-canvas);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.footer__contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.footer__outline-btn {
+  background: rgba(255, 244, 224, 0.1);
+  color: #FFF8EA;
+  border-color: rgba(229, 191, 106, 0.42);
+}
+.footer__outline-btn:hover {
+  background: rgba(255, 244, 224, 0.18);
+}
+
+/* Minimal effortless Hero bottom bar — gives models maximum breathing space */
+.hero__ui--minimal {
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+}
+.hero__minimal-meta {
+  text-align: right;
+}
+@media (max-width: 760px) {
+  .hero__portrait-stage--airy {
+    width: 94vw;
+    height: calc(100svh - var(--ribbon-h) - 180px) !important;
+    min-height: 360px !important;
+    max-height: 580px !important;
+    bottom: calc(var(--ribbon-h) + 106px) !important;
+  }
+  .hero__ui--minimal {
+    padding: 10px 12px;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .hero__minimal-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    flex-wrap: wrap;
+  }
+}
+
 /* =========================================================================
    Responsive Breakpoints (Mobile-first clarity)
    ========================================================================= */
@@ -3165,81 +4524,9 @@ footer[id] {
   .sec-head--split {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
   }
   .sec-aside {
     text-align: left;
-  }
-  .hero__ui {
-    width: calc(100% - 28px);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .hero__right {
-    align-items: flex-start;
-    text-align: left;
-  }
-  .hero__headline {
-    align-items: flex-start;
-    padding-top: 84px;
-  }
-  .hero__headline-left,
-  .hero__headline-right {
-    font-size: clamp(2.4rem, 11vw, 3.6rem);
-  }
-  .hero__portrait-stage {
-    height: 62svh;
-    bottom: 165px;
-    width: 72vw;
-  }
-  .hero__swatch {
-    width: 28px;
-    height: 32px;
-  }
-  .moods__row {
-    overflow-x: auto;
-    height: 440px;
-    width: 100%;
-    padding: 0 16px;
-    scrollbar-width: none;
-  }
-  .moods__row::-webkit-scrollbar {
-    display: none;
-  }
-  .arch {
-    flex: 0 0 140px;
-  }
-  .arch.is-open {
-    flex: 0 0 250px;
-  }
-  .trylook__pieces-grid {
-    grid-template-columns: 1fr;
-  }
-  .muse__panels {
-    gap: 8px;
-  }
-  .muse__panel {
-    width: 96px;
-  }
-  .muse__panel.is-center {
-    width: 168px;
-  }
-  .bridal__lamps {
-    overflow-x: auto;
-    justify-content: flex-start;
-    padding-bottom: 6px;
-  }
-  .brass-lamp {
-    flex: 0 0 54px;
-  }
-  .loom__shuttle.is-left {
-    transform: translate3d(-85%, 0, 0);
-  }
-  .loom__shuttle.is-right {
-    transform: translate3d(85%, 0, 0);
-  }
-  .footer__grid {
-    grid-template-columns: 1fr;
   }
 }

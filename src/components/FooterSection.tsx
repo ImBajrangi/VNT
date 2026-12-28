@@ -1,20 +1,18 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { Check, Loader2 } from 'lucide-react';
-import { BRAND } from '../data/brand';
+import React, { useCallback, useRef } from 'react';
+import { MapPin, MessageCircle, Phone, Users } from 'lucide-react';
+import { BRAND, buildTelUrl, buildWhatsAppUrl } from '../data/brand';
 import { drawHangingSilk } from '../lib/silkEngine';
 import { useSceneStage } from '../lib/stage';
 import { useStore } from '../store/StoreContext';
 
 /**
- * Footer Section (Pseudocode #4):
- * Closes the page the way it began — one deep sindoor-maroon hanging silk cloth
- * driven by the exact same silk & gold lighting engine as the hero.
+ * Footer Section:
+ * Closes the page with deep embroidered VNT silk and direct local contact links
+ * (Call, WhatsApp Chat, WhatsApp Group, and Store Address) synced from VNT Admin.
  */
 export const FooterSection: React.FC = () => {
-  const { showToast, openVisit } = useStore();
+  const { openVisit, contact } = useStore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [email, setEmail] = useState('');
-  const [subState, setSubState] = useState<'idle' | 'loading' | 'done'>('idle');
 
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, pointer: { x: number; y: number }) => {
@@ -34,22 +32,13 @@ export const FooterSection: React.FC = () => {
     []
   );
 
-  useSceneStage(canvasRef, draw, []);
+  useSceneStage(canvasRef, draw, [], { maxDpr: 1.4 });
 
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || subState === 'loading') return;
-    setSubState('loading');
-    try {
-      await new Promise((r) => window.setTimeout(r, 420));
-      setSubState('done');
-      setEmail('');
-      showToast('Subscribed to VNT Boutiques silk dispatches');
-      window.setTimeout(() => setSubState('idle'), 2600);
-    } finally {
-      // handled cleanly
-    }
-  };
+  const waUrl = buildWhatsAppUrl(
+    contact.whatsapp,
+    `Namaste ${BRAND.name}! I would like to enquire about a saree.`
+  );
+  const telUrl = buildTelUrl(contact.phone);
 
   return (
     <footer id="footer" className="footer">
@@ -73,7 +62,7 @@ export const FooterSection: React.FC = () => {
             loading="lazy"
           />
           <p className="footer__estd">
-            {BRAND.name} · ESTD {BRAND.estd} · {BRAND.city}
+            {BRAND.name} · {BRAND.city}
           </p>
         </div>
 
@@ -106,36 +95,26 @@ export const FooterSection: React.FC = () => {
           </div>
 
           <div className="footer__col footer__col--wide">
-            <h4>Private Loom Dispatches</h4>
+            <h4>Order Locally & Connect</h4>
             <p className="footer__note">
-              First word on heirloom drops, bridal trunk shows, and rare korvai editions.
+              Reach our boutique directly for live saree videos, reservations, local delivery, or pickup.
             </p>
-            <form className="footer__form" onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                required
-                placeholder="you@domain.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                aria-label="Email address"
-              />
-              <button
-                type="submit"
-                className="footer__sub-btn squircle"
-                disabled={subState === 'loading'}
-                aria-busy={subState === 'loading'}
-              >
-                {subState === 'loading' ? (
-                  <Loader2 size={15} className="spin" />
-                ) : subState === 'done' ? (
-                  <>
-                    <Check size={15} /> Joined
-                  </>
-                ) : (
-                  'Join'
-                )}
+            <div className="footer__contact-actions">
+              <a href={waUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
+                <MessageCircle size={16} /> WhatsApp Order
+              </a>
+              <a href={telUrl} className="footer__outline-btn squircle">
+                <Phone size={15} /> {contact.phone}
+              </a>
+              {contact.whatsappGroupUrl && (
+                <a href={contact.whatsappGroupUrl} target="_blank" rel="noreferrer" className="footer__outline-btn squircle">
+                  <Users size={15} /> Join WhatsApp Group
+                </a>
+              )}
+              <button type="button" className="footer__outline-btn squircle" onClick={openVisit}>
+                <MapPin size={15} /> Store Address
               </button>
-            </form>
+            </div>
           </div>
         </div>
 

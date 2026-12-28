@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { BRIDAL_LAMPS, formatINR } from '../data/catalog';
+import { useSwipe } from '../lib/useSwipe';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 import { SilkPortrait } from './SilkPortrait';
@@ -34,6 +35,17 @@ export const BridalSection: React.FC = () => {
     setLitIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setActiveId(id);
   };
+
+  const shiftLamp = (delta: number) => {
+    const cur = BRIDAL_LAMPS.findIndex((l) => l.id === activeId);
+    const next = (cur + delta + BRIDAL_LAMPS.length) % BRIDAL_LAMPS.length;
+    igniteLamp(BRIDAL_LAMPS[next].id);
+  };
+
+  const brideSwipe = useSwipe({
+    onSwipeLeft: () => shiftLamp(1),
+    onSwipeRight: () => shiftLamp(-1),
+  });
 
   const handleMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = stageRef.current;
@@ -127,8 +139,8 @@ export const BridalSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Center marigold arch & revealed bride */}
-        <div className="bridal__center">
+        {/* Center marigold arch & revealed bride (swipeable left/right to light next lamp) */}
+        <div className="bridal__center" style={{ touchAction: 'pan-y' }} {...brideSwipe}>
           <div className="bridal__marigold-arch">
             <div className="bridal__bride-wrap">
               <SilkPortrait

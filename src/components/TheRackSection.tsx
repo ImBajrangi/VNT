@@ -7,14 +7,15 @@ import { PillButton } from './ActionButton';
 const RACK_CATEGORIES = ['All', 'Sarees', 'Checks', 'Bridal', 'Blouses'] as const;
 
 /**
- * The Rack (Pseudocode #14):
- * Wooden hangers suspended along a gleaming brass rail.
- * Each garment swings via damped spring pendulum physics; brushing the pointer
- * sways items realistically and propagates gentle momentum to neighbors.
- * Clicking any garment pulls it off the rail into a front/back inspection view with size selector.
+ * The Rack — polished wooden-hanger brass showroom rail:
+ * - Brass rail spans the FULL scrollable row (never ends mid-scroll).
+ * - Only the hanging garment swings (damped pendulum clamped to ±5.5°);
+ *   product name & price stay rock-steady and level underneath (zero colliding text).
+ * - Zero ugly white boxes behind transparent cutouts (`piece-saree`, `piece-blouse`).
+ * - Real silk pleat shading overlays give folded drapes genuine cloth depth.
  */
 export const TheRackSection: React.FC = () => {
-  const { addToBag, resolvePrice, resolveStock, isItemVisible } = useStore();
+  const { addToBag, resolvePrice, resolveStock, resolveImage, isItemVisible } = useStore();
   const [category, setCategory] = useState<string>('All');
   const [selected, setSelected] = useState<RackGarment | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -29,37 +30,33 @@ export const TheRackSection: React.FC = () => {
     [category, isItemVisible]
   );
 
-  // Spring physics states (gentle sway so adjacent drapes never collide/overlap)
+  // Rotate ONLY the hanging cloth — keep labels stationary!
   const anglesRef = useRef<number[]>([]);
   const velsRef = useRef<number[]>([]);
-  const garmentRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const swingRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    anglesRef.current = items.map((_, i) => Math.sin(i * 1.4) * 1.8);
+    anglesRef.current = items.map(() => 0);
     velsRef.current = items.map(() => 0);
   }, [items]);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
     const step = () => {
       for (let i = 0; i < items.length; i++) {
         const a = anglesRef.current[i] || 0;
         let v = velsRef.current[i] || 0;
-        // Restoring gravity torque + air damping
-        v += -a * 0.045;
-        v *= 0.9;
-        // Gentle neighbor coupling
+        v += -a * 0.055;
+        v *= 0.88;
         if (i > 0) v += ((anglesRef.current[i - 1] || 0) - a) * 0.008;
         if (i < items.length - 1) v += ((anglesRef.current[i + 1] || 0) - a) * 0.008;
 
-        const nextA = a + v;
+        const nextA = Math.max(-5.5, Math.min(5.5, a + v));
         anglesRef.current[i] = nextA;
         velsRef.current[i] = v;
 
-        const el = garmentRefs.current[i];
+        const el = swingRefs.current[i];
         if (el) {
           el.style.transform = `rotate(${nextA.toFixed(2)}deg)`;
         }
@@ -70,9 +67,9 @@ export const TheRackSection: React.FC = () => {
     return () => cancelAnimationFrame(raf);
   }, [items]);
 
-  const nudgeGarment = (idx: number, impulse = 10) => {
+  const nudgeGarment = (idx: number, impulse = 1.6) => {
     if (velsRef.current[idx] === undefined) return;
-    velsRef.current[idx] += (Math.random() > 0.5 ? 1 : -1) * impulse;
+    velsRef.current[idx] += (idx % 2 === 0 ? 1 : -1) * impulse;
     if (velsRef.current[idx - 1] !== undefined) velsRef.current[idx - 1] -= impulse * 0.35;
     if (velsRef.current[idx + 1] !== undefined) velsRef.current[idx + 1] += impulse * 0.35;
   };
@@ -86,23 +83,32 @@ export const TheRackSection: React.FC = () => {
   const renderFabricPattern = (g: RackGarment, backSide = false) => {
     const bgBase = backSide ? g.secondaryColor : g.color;
     const stripe = backSide ? g.color : g.secondaryColor;
+    // Layered vertical silk pleat shadow overlay so draped swatches feel like real folded cloth
+    const pleats =
+      'linear-gradient(90deg, rgba(12,6,8,0.28) 0%, rgba(255,244,220,0.16) 14%, rgba(12,6,8,0.24) 30%, rgba(255,244,220,0.18) 48%, rgba(12,6,8,0.22) 66%, rgba(255,244,220,0.14) 84%, rgba(12,6,8,0.32) 100%)';
+
     if (g.pattern === 'checks') {
       return {
-        background: `repeating-linear-gradient(90deg, transparent 0 18px, ${g.zari}44 18px 21px), repeating-linear-gradient(0deg, transparent 0 18px, ${stripe}88 18px 22px), ${bgBase}`,
+        backgroundImage: `${pleats}, repeating-linear-gradient(90deg, transparent 0 18px, ${g.zari}55 18px 20px), repeating-linear-gradient(0deg, transparent 0 18px, ${stripe}99 18px 21px)`,
+        backgroundColor: bgBase,
       };
     }
     if (g.pattern === 'stripes') {
       return {
-        background: `repeating-linear-gradient(90deg, ${bgBase} 0 14px, ${stripe} 14px 22px, ${g.zari}88 22px 24px)`,
+        backgroundImage: `${pleats}, repeating-linear-gradient(90deg, ${bgBase} 0 14px, ${stripe} 14px 22px, ${g.zari}99 22px 24px)`,
       };
     }
     if (g.pattern === 'brocade') {
       return {
-        background: `radial-gradient(circle at 50% 50%, ${g.zari}55 0 3px, transparent 4px) 0 0 / 22px 22px, linear-gradient(160deg, ${bgBase}, ${stripe})`,
+        backgroundImage: `${pleats}, radial-gradient(circle at 50% 50%, ${g.zari}77 0 2.6px, transparent 3.4px)`,
+        backgroundSize: '100% 100%, 22px 22px',
+        backgroundColor: bgBase,
       };
     }
     return {
-      background: `radial-gradient(circle at 50% 50%, ${g.zari}77 0 2.5px, transparent 3.5px) 0 0 / 28px 28px, ${bgBase}`,
+      backgroundImage: `${pleats}, radial-gradient(circle at 50% 50%, ${g.zari}88 0 2.5px, transparent 3.2px)`,
+      backgroundSize: '100% 100%, 26px 26px',
+      backgroundColor: bgBase,
     };
   };
 
@@ -120,54 +126,75 @@ export const TheRackSection: React.FC = () => {
         </p>
       </div>
 
-      {/* Wooden hangers on brass rail */}
+      {/* Full-width scrollable brass rail */}
       <div className="rack__stage">
-        <div className="rack__rail" aria-hidden="true" />
         <div className="rack__row">
+          {/* Rail lives INSIDE rack__row so it always spans 100% across every item! */}
+          <div className="rack__rail" aria-hidden="true" />
+
           {items.map((g, idx) => {
-            const hasRealPhoto = Boolean(g.image);
+            const liveImg = resolveImage(g.id, g.image);
+            const isRackCutout = Boolean(liveImg && liveImg.includes('rack-'));
+            const isPieceCutout = Boolean(liveImg && liveImg.includes('piece-'));
+            const isRemoteUpload = Boolean(liveImg && /^https?:\/\//i.test(liveImg));
+            const isEmeraldVariant = g.id === 'r2' && !isRemoteUpload;
+
             return (
               <button
                 key={g.id}
-                ref={(el) => {
-                  garmentRefs.current[idx] = el;
-                }}
                 type="button"
                 className="hanger"
-                onMouseEnter={() => nudgeGarment(idx, 6)}
-                onPointerDown={() => nudgeGarment(idx, 8)}
+                onMouseEnter={() => nudgeGarment(idx, 1.5)}
+                onPointerDown={() => nudgeGarment(idx, 1.8)}
                 onClick={() => openGarment(g)}
                 aria-label={`Inspect ${g.name}, ${formatINR(g.price)}`}
               >
-                {hasRealPhoto && g.image!.includes('rack-') ? (
-                  <img
-                    src={g.image}
-                    alt=""
-                    className="hanger__real-img"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <>
-                    <span className="hanger__hook" aria-hidden="true" />
-                    <span className="hanger__wood" aria-hidden="true" />
-                    {hasRealPhoto ? (
-                      <span className="hanger__cloth hanger__cloth--photo">
-                        <img
-                          src={g.image}
-                          alt=""
-                          className="hanger__thumb-img"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </span>
-                    ) : (
-                      <span className="hanger__cloth squircle" style={renderFabricPattern(g)}>
+                <span
+                  ref={(el) => {
+                    swingRefs.current[idx] = el;
+                  }}
+                  className="hanger__swing"
+                >
+                  {isRackCutout ? (
+                    <img
+                      src={liveImg}
+                      alt=""
+                      className="hanger__real-img"
+                      style={isEmeraldVariant ? { filter: 'hue-rotate(118deg) saturate(1.12) drop-shadow(0 18px 22px rgba(23,18,14,0.28))' } : undefined}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : isPieceCutout || isRemoteUpload ? (
+                    <span className={`hanger__piece-wrap ${g.id === 'r8' ? 'is-blouse' : 'is-folded'}`}>
+                      <span className="hanger__hook" aria-hidden="true" />
+                      <span className="hanger__wood" aria-hidden="true" />
+                      {g.id !== 'r8' && (
+                        <span className="hanger__clips" aria-hidden="true">
+                          <span />
+                          <span />
+                        </span>
+                      )}
+                      <img
+                        src={liveImg}
+                        alt=""
+                        className="hanger__piece-img"
+                        style={isRemoteUpload ? { borderRadius: 10, objectFit: 'cover' } : undefined}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                  ) : (
+                    <span className="hanger__drape-wrap">
+                      <span className="hanger__hook" aria-hidden="true" />
+                      <span className="hanger__wood" aria-hidden="true" />
+                      <span className="hanger__cloth" style={renderFabricPattern(g)}>
                         <span className="hanger__zari-hem" style={{ background: g.zari }} />
                       </span>
-                    )}
-                  </>
-                )}
+                    </span>
+                  )}
+                </span>
+
+                {/* Stationary level label — never collides with neighbors! */}
                 <span className="hanger__tag">
                   <strong>{g.name}</strong>
                   <span>{resolveStock(g.id) <= 0 ? 'Sold out' : formatINR(resolvePrice(g.id, g.price))}</span>
@@ -292,7 +319,7 @@ export const TheRackSection: React.FC = () => {
                     subtitle: `${selected.fabric} · ${selected.weight}`,
                     price: resolvePrice(selected.id, selected.price),
                     swatch: selected.color,
-                    image: selected.image,
+                    image: resolveImage(selected.id, selected.image),
                     size: selectedSize,
                   });
                 }}

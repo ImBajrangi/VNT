@@ -1,3 +1,4 @@
+import type { StoreContact } from '../data/brand';
 import { cacheGet, cacheSet } from './cache';
 
 export interface CatalogItemOverride {
@@ -12,6 +13,7 @@ export interface LiveCatalogPayload {
   version: number;
   updatedAt: string;
   storeBanner?: string;
+  contact?: Partial<StoreContact>;
   items: Record<string, CatalogItemOverride>;
 }
 

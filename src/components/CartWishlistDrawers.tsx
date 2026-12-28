@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
-import { Check, Clock, Loader2, MapPin, Minus, Phone, Plus, Trash2, X } from 'lucide-react';
-import { BRAND } from '../data/brand';
+import React from 'react';
+import { Clock, MapPin, MessageCircle, Minus, Phone, Plus, Trash2, Users, X } from 'lucide-react';
+import { BRAND, buildTelUrl, buildWhatsAppUrl } from '../data/brand';
 import { formatINR } from '../data/catalog';
 import { useStore } from '../store/StoreContext';
 import { PillButton } from './ActionButton';
 
 /**
- * Unified Bag Drawer, Wishlist Drawer, Visit Store Modal, and Toast (Pseudocode #19).
- * Concentric radii strictly observed: drawer 28px -> padding 16px -> inner cards 12px.
+ * Local-customer-first Bag Drawer, Wishlist Drawer, Visit/Contact Modal & Toast:
+ * - Pre-fills the entire bag (saree names, sizes, quantities, total) directly into WhatsApp.
+ * - One-tap Phone Call & Join WhatsApp Group for daily stock arrivals.
+ * - Concentric radii strictly observed: drawer 28px -> padding 16px -> inner cards 12px.
  */
 export const CartWishlistDrawers: React.FC = () => {
   const {
@@ -24,39 +26,28 @@ export const CartWishlistDrawers: React.FC = () => {
     addToBag,
     updateQty,
     removeFromBag,
-    clearBag,
     toggleWishlist,
     toastMessage,
-    showToast,
+    contact,
   } = useStore();
 
-  const [checkoutDone, setCheckoutDone] = useState(false);
-  const [visitSending, setVisitSending] = useState(false);
-  const [visitSent, setVisitSent] = useState(false);
+  const bagLines = bag
+    .map(
+      (item, i) =>
+        `${i + 1}. ${item.name}${item.size ? ` (${item.size})` : ''} × ${item.quantity} — ${formatINR(item.price * item.quantity)}`
+    )
+    .join('\n');
 
-  const handleCheckout = async () => {
-    await new Promise((r) => window.setTimeout(r, 650));
-    setCheckoutDone(true);
-    clearBag();
-    showToast('Demo order placed successfully');
-    window.setTimeout(() => {
-      setCheckoutDone(false);
-      closeBag();
-    }, 2400);
-  };
+  const bagMessage = `Namaste ${BRAND.name}! I would like to reserve/order:\n\n${bagLines}\n\nTotal: ${formatINR(bagSubtotal)}${
+    bagSavings > 0 ? ` (Savings: ${formatINR(bagSavings)})` : ''
+  }\n\nPlease confirm availability & local pickup/delivery details.`;
 
-  const handleBookVisit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (visitSending) return;
-    setVisitSending(true);
-    try {
-      await new Promise((r) => window.setTimeout(r, 500));
-      setVisitSent(true);
-      showToast('Appointment request noted (demo)');
-    } finally {
-      setVisitSending(false);
-    }
-  };
+  const waOrderUrl = buildWhatsAppUrl(contact.whatsapp, bagMessage);
+  const waQuickChatUrl = buildWhatsAppUrl(
+    contact.whatsapp,
+    `Namaste ${BRAND.name}! I'd like help choosing a silk saree.`
+  );
+  const telUrl = buildTelUrl(contact.phone);
 
   return (
     <>
@@ -76,18 +67,20 @@ export const CartWishlistDrawers: React.FC = () => {
               </button>
             </div>
 
-            {checkoutDone ? (
-              <div className="drawer__empty">
-                <span className="drawer__check">
-                  <Check size={24} />
-                </span>
-                <h4>Reservation Confirmed</h4>
-                <p>This is a showcase preview — no payment was charged.</p>
-              </div>
-            ) : bag.length === 0 ? (
+            {bag.length === 0 ? (
               <div className="drawer__empty">
                 <h4>Your bag is empty</h4>
-                <p>Add any silk from the hero, lookbook, rail, bridal sanctum, or loom.</p>
+                <p>Add any silk from the hero, lookbook, rail, bridal sanctum, or loom — then order directly on WhatsApp or phone.</p>
+                <div className="contact-stack">
+                  <a href={waQuickChatUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
+                    <MessageCircle size={17} /> Chat on WhatsApp
+                  </a>
+                  {contact.whatsappGroupUrl && (
+                    <a href={contact.whatsappGroupUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
+                      <Users size={17} /> Join WhatsApp Group
+                    </a>
+                  )}
+                </div>
               </div>
             ) : (
               <>
@@ -154,14 +147,20 @@ export const CartWishlistDrawers: React.FC = () => {
                     <strong>{formatINR(bagSubtotal)}</strong>
                   </div>
                   <p className="drawer__demo">{BRAND.demoNotice}</p>
-                  <PillButton
-                    label="Reserve Order (Demo)"
-                    activeLabel="Reserving..."
-                    variant="primary"
-                    icon="arrow"
-                    className="pill-btn--full"
-                    onAction={handleCheckout}
-                  />
+
+                  <a href={waOrderUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
+                    <MessageCircle size={17} /> Order on WhatsApp
+                  </a>
+                  <div className="contact-row-split">
+                    <a href={telUrl} className="call-btn squircle">
+                      <Phone size={15} /> Call Boutique
+                    </a>
+                    {contact.whatsappGroupUrl && (
+                      <a href={contact.whatsappGroupUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
+                        <Users size={15} /> WA Group
+                      </a>
+                    )}
+                  </div>
                 </div>
               </>
             )}
@@ -230,64 +229,59 @@ export const CartWishlistDrawers: React.FC = () => {
         </div>
       )}
 
-      {/* Visit the Store Modal */}
+      {/* Visit / Direct Contact Modal */}
       {isVisitOpen && (
         <div className="modal-backdrop" onClick={closeVisit}>
           <div
             className="visit-modal squircle"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
-            aria-label={`Visit ${BRAND.name}`}
+            aria-label={`Contact ${BRAND.name}`}
           >
             <button
               type="button"
               className="modal-close"
               onClick={closeVisit}
-              aria-label="Close store modal"
+              aria-label="Close contact modal"
             >
               <X size={18} />
             </button>
-            <span className="eyebrow">Flagship Salon</span>
-            <h3>Visit {BRAND.name}</h3>
+            <span className="eyebrow">Buy Locally · Direct Support</span>
+            <h3>Visit or Call {BRAND.name}</h3>
+
             <ul className="visit-details">
               <li>
                 <MapPin size={16} />
-                <span>{BRAND.address}</span>
+                <span>{contact.address}</span>
               </li>
               <li>
                 <Clock size={16} />
-                <span>{BRAND.hours}</span>
+                <span>{contact.hours}</span>
               </li>
               <li>
                 <Phone size={16} />
-                <span>{BRAND.phone}</span>
+                <span>{contact.phone}</span>
               </li>
             </ul>
 
-            {visitSent ? (
-              <div className="visit-confirmed squircle">
-                <Check size={18} />
-                <span>Private drape session requested (demo preview).</span>
-              </div>
-            ) : (
-              <form className="visit-form" onSubmit={handleBookVisit}>
-                <input type="text" required placeholder="Your name" aria-label="Your name" />
-                <input type="tel" required placeholder="Phone number" aria-label="Phone number" />
-                <button
-                  type="submit"
-                  className="pill-btn pill-btn--primary pill-btn--full squircle"
-                  disabled={visitSending}
-                  aria-busy={visitSending}
-                >
-                  <span className="pill-btn__label">
-                    {visitSending ? 'Booking...' : 'Request Private Drape'}
-                  </span>
-                  <span className="pill-btn__circle">
-                    {visitSending ? <Loader2 size={14} className="spin" /> : <Plus size={14} />}
-                  </span>
-                </button>
-              </form>
-            )}
+            <div className="contact-stack">
+              <a href={waQuickChatUrl} target="_blank" rel="noreferrer" className="wa-btn squircle">
+                <MessageCircle size={17} /> Message on WhatsApp
+              </a>
+              <a href={telUrl} className="call-btn squircle">
+                <Phone size={16} /> Call {contact.phone}
+              </a>
+              {contact.whatsappGroupUrl && (
+                <a href={contact.whatsappGroupUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
+                  <Users size={16} /> Join Daily Sarees WhatsApp Group
+                </a>
+              )}
+              {contact.mapsUrl && (
+                <a href={contact.mapsUrl} target="_blank" rel="noreferrer" className="group-btn squircle">
+                  <MapPin size={16} /> Open Store Directions
+                </a>
+              )}
+            </div>
           </div>
         </div>
       )}

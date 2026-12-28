@@ -1,7 +1,15 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-28T11:55:00.000Z",
+  "version": 3,
+  "updatedAt": "2026-12-28T12:48:00.000Z",
   "storeBanner": "Complimentary fall, pico & insured pan-India shipping on orders above ₹20,000.",
+  "contact": {
+    "phone": "+91 00000 00000",
+    "whatsapp": "910000000000",
+    "whatsappGroupUrl": "",
+    "address": "Set your boutique street address in VNT Admin",
+    "hours": "Daily · 10:30 AM – 8:30 PM",
+    "mapsUrl": ""
+  },
   "items": {
     "magenta-shot": { "price": 29800, "compareAtPrice": 34500, "stock": 6, "visible": true, "image": "/images/magenta-shot.webp" },
     "kumkum-heirloom": { "price": 38700, "compareAtPrice": 42900, "stock": 4, "visible": true, "image": "/images/kumkum-heirloom.webp" },
