@@ -367,12 +367,19 @@ export const TheLoomSection: React.FC = () => {
       const full = picks.reduce((sum, i) => sum + (SILKS[i % SILKS.length]?.[3] || 0), 0);
       const discounted = Math.round(full * 0.9);
       const names = picks.map((i) => SILKS[i % SILKS.length]?.[0] || '');
+      let loomPreview: string | undefined;
+      try {
+        loomPreview = clothRef.current?.toDataURL('image/webp', 0.8);
+      } catch {
+        loomPreview = undefined;
+      }
       addToBag({
         id: `loom-${picks.join('-')}`,
         name: 'Custom Handloom Saree',
         subtitle: `Body: ${names[0]} · Pallu: ${names[1]} · Border: ${names[2]}`,
         price: discounted,
         originalPrice: full,
+        image: loomPreview,
         swatch: SILKS[picks[0] % SILKS.length]?.[1] || '#84222b',
         tag: 'CUSTOM WEAVE · 10% OFF',
       });
