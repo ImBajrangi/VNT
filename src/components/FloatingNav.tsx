@@ -146,6 +146,14 @@ export const FloatingNav: React.FC = () => {
             onClick={() => scrollTo('hero')}
             aria-label={`${BRAND.name} home`}
           >
+            <svg width="20" height="14" viewBox="0 0 32 22" fill="none" aria-hidden="true">
+              <path
+                d="M4 5 C7 5 9 2 13 2 H19 C23 2 25 5 28 5 L30 11 L28 17 C25 17 23 20 19 20 H13 C9 20 7 17 4 17 L2 11 Z"
+                fill="#8C1526"
+                stroke="#E5BF6A"
+                strokeWidth="1.6"
+              />
+            </svg>
             <span className="fnav__logo-mark">{BRAND.monogram}</span>
           </button>
 

@@ -109,32 +109,42 @@ export const LogoOpening: React.FC<LogoOpeningProps> = ({ onComplete }) => {
         <canvas ref={silkCanvasRef} className="opening__canvas" />
       </div>
 
-      {/* Stitched VNT Crest */}
+      {/* Stitched VNT Heritage Temple-Cartouche Crest */}
       <div className="opening__center">
         <svg
           className="opening__crest"
-          viewBox="0 0 360 110"
+          viewBox="0 0 340 164"
           fill="none"
           aria-hidden="true"
         >
+          {/* Outer scalloped heritage cartouche silhouette */}
           <path
-            className="opening__thread"
-            d="M16 56 H76 L88 22 L106 86 L124 22 M148 86 V22 L202 86 V22 M228 22 H292 M260 22 V86 M292 56 H344"
-            stroke="currentColor"
+            className="opening__frame"
+            d="M46 32 C68 32 76 18 106 18 H148 Q170 4 192 18 H234 C264 18 272 32 294 32 C310 32 314 58 324 82 C314 106 310 132 294 132 C272 132 264 146 234 146 H192 Q170 160 148 146 H106 C76 146 68 132 46 132 C30 132 26 106 16 82 C26 58 30 32 46 32Z"
+            fill={phase === 'silk' || phase === 'reveal' ? '#6F101E' : '#8C1526'}
+            stroke="#E5BF6A"
             strokeWidth="3.2"
-            strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <rect
-            className="opening__frame"
-            x="66"
-            y="10"
-            width="238"
-            height="90"
-            rx="16"
-            stroke="currentColor"
-            strokeWidth="1.5"
+          <path
+            className="opening__thread"
+            d="M54 41 C72 41 80 28 108 28 H152 Q170 16 188 28 H232 C260 28 268 41 286 41 C298 41 302 62 310 82 C302 102 298 123 286 123 C268 123 260 136 232 136 H188 Q170 148 152 136 H108 C80 136 72 123 54 123 C42 123 38 102 30 82 C38 62 42 41 54 41Z"
+            stroke="#E5BF6A"
+            strokeWidth="1.2"
+            strokeOpacity="0.88"
           />
+          <text
+            x="170"
+            y="102"
+            textAnchor="middle"
+            fill="#FBF3E0"
+            fontFamily="'Cormorant Garamond', Georgia, serif"
+            fontWeight="700"
+            fontSize="68"
+            letterSpacing="12"
+          >
+            VNT
+          </text>
         </svg>
         <div className="opening__wordmark">{BRAND.name.toUpperCase()}</div>
         <div className="opening__estd">

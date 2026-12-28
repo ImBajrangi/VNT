@@ -474,15 +474,19 @@ a {
   background: linear-gradient(90deg, var(--gold), var(--gold-bright));
 }
 .fnav__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 13px 0 9px;
   border-radius: 9999px;
-  border: 1px solid rgba(229, 191, 106, 0.45);
+  border: 1px solid rgba(229, 191, 106, 0.55);
   background: var(--accent);
-  color: #FFF6E0;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  font-size: 0.78rem;
+  color: #FBF3E0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: 0.96rem;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -2347,10 +2351,11 @@ a {
   text-align: center;
 }
 .footer__giant-mark {
-  font-size: clamp(5rem, 18vw, 15rem);
-  font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: 0.08em;
+  font-family: var(--font-serif);
+  font-size: clamp(5.5rem, 19vw, 16rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: 0.14em;
   background: linear-gradient(155deg, #FFF1BF 0%, #E7BE62 50%, #B88022 100%);
   -webkit-background-clip: text;
   background-clip: text;
