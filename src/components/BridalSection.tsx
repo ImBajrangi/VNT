@@ -12,7 +12,7 @@ import { SilkPortrait } from './SilkPortrait';
  * ignites it, lights the marigold arch, and reveals that bridal silk.
  */
 export const BridalSection: React.FC = () => {
-  const { addToBag, toggleWishlist, isWishlisted } = useStore();
+  const { addToBag, toggleWishlist, isWishlisted, resolvePrice, resolveStock, resolveImage } = useStore();
   const [litIds, setLitIds] = useState<string[]>(['lamp-1']);
   const [activeId, setActiveId] = useState<string>('lamp-1');
   const [flame, setFlame] = useState({ x: 50, y: 65, active: false });
@@ -24,6 +24,10 @@ export const BridalSection: React.FC = () => {
   );
 
   const litCount = litIds.length;
+  const activePrice = resolvePrice(active.sareeId, active.price);
+  const activeStock = resolveStock(active.sareeId);
+  const activeImage = resolveImage(active.sareeId, active.image);
+  const activeSoldOut = activeStock <= 0;
   const saved = isWishlisted(active.sareeId);
 
   const igniteLamp = (id: string) => {
@@ -136,7 +140,7 @@ export const BridalSection: React.FC = () => {
                   weft: '#480D15',
                   border: '#2E070D',
                   zari: '#E8C268',
-                  image: active.image,
+                  image: activeImage,
                 }}
                 size="bridal"
               />
@@ -148,21 +152,29 @@ export const BridalSection: React.FC = () => {
         <div className="bridal__right">
           <h3 className="bridal__saree-title">{active.title}</h3>
           <p className="bridal__saree-sub">{active.subtitle}</p>
-          <p className="bridal__saree-price">{formatINR(active.price)}</p>
+          <p className="bridal__saree-price">
+            {formatINR(activePrice)}
+            {activeSoldOut ? (
+              <span className="stock-pill stock-pill--out">Sold out</span>
+            ) : activeStock <= 3 ? (
+              <span className="stock-pill stock-pill--low">Only {activeStock} left</span>
+            ) : null}
+          </p>
           <div className="bridal__actions">
             <PillButton
-              label="Add to bag"
+              label={activeSoldOut ? 'Sold out' : 'Add to bag'}
               activeLabel="Adding..."
               doneLabel="Added"
               variant="primary"
               icon="plus"
+              disabled={activeSoldOut}
               onAction={() =>
                 addToBag({
                   id: active.sareeId,
                   name: active.title,
                   subtitle: active.subtitle,
-                  price: active.price,
-                  image: active.image,
+                  price: activePrice,
+                  image: activeImage,
                   swatch: active.silkTone,
                   tag: 'BRIDAL EDIT',
                 })
@@ -176,8 +188,8 @@ export const BridalSection: React.FC = () => {
                   id: active.sareeId,
                   name: active.title,
                   subtitle: active.subtitle,
-                  price: active.price,
-                  image: active.image,
+                  price: activePrice,
+                  image: activeImage,
                   swatch: active.silkTone,
                 })
               }

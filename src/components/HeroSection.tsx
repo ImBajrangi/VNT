@@ -16,7 +16,15 @@ import { SilkPortrait } from './SilkPortrait';
  * - Rolling vertical cloth-fold transition sweeping both silk & model together
  */
 export const HeroSection: React.FC = () => {
-  const { addToBag, toggleWishlist, isWishlisted } = useStore();
+  const {
+    addToBag,
+    toggleWishlist,
+    isWishlisted,
+    resolvePrice,
+    resolveComparePrice,
+    resolveStock,
+    resolveImage,
+  } = useStore();
   const [activeIdx, setActiveIdx] = useState(0);
   const [prevIdx, setPrevIdx] = useState(0);
   const [foldProgress, setFoldProgress] = useState(1); // 0 -> 1 sweep
@@ -28,6 +36,12 @@ export const HeroSection: React.FC = () => {
 
   const current = HERO_SILKS[activeIdx];
   const previous = HERO_SILKS[prevIdx];
+  const currentPrice = resolvePrice(current.id, current.price);
+  const currentCompare = resolveComparePrice(current.id);
+  const currentStock = resolveStock(current.id);
+  const currentImage = resolveImage(current.id, current.image);
+  const previousImage = resolveImage(previous.id, previous.image);
+  const isSoldOut = currentStock <= 0;
   const saved = isWishlisted(current.id);
 
   const switchSilk = useCallback(
@@ -186,7 +200,7 @@ export const HeroSection: React.FC = () => {
       <div className="hero__portrait-stage">
         {foldProgress < 0.995 && (
           <div className="hero__portrait-layer">
-            <SilkPortrait silk={previous} size="hero" />
+            <SilkPortrait silk={{ ...previous, image: previousImage }} size="hero" />
           </div>
         )}
         <div
@@ -197,7 +211,7 @@ export const HeroSection: React.FC = () => {
               : undefined
           }
         >
-          <SilkPortrait silk={current} size="hero" priority />
+          <SilkPortrait silk={{ ...current, image: currentImage }} size="hero" priority />
         </div>
       </div>
 
@@ -263,7 +277,13 @@ export const HeroSection: React.FC = () => {
           <div className="hero__meta">
             <h2 className="hero__silk-name">{current.name}</h2>
             <p className="hero__silk-sub">
-              {current.subtitle} · <strong>{formatINR(current.price)}</strong>
+              {current.subtitle} · <strong>{formatINR(currentPrice)}</strong>
+              {currentCompare && <s className="hero__mrp">{formatINR(currentCompare)}</s>}
+              {isSoldOut ? (
+                <span className="stock-pill stock-pill--out">Sold out</span>
+              ) : currentStock <= 3 ? (
+                <span className="stock-pill stock-pill--low">Only {currentStock} left</span>
+              ) : null}
             </p>
           </div>
 
@@ -276,8 +296,8 @@ export const HeroSection: React.FC = () => {
                   id: current.id,
                   name: current.name,
                   subtitle: current.subtitle,
-                  price: current.price,
-                  image: current.image,
+                  price: currentPrice,
+                  image: currentImage,
                   swatch: current.warp,
                 })
               }
@@ -286,18 +306,20 @@ export const HeroSection: React.FC = () => {
               <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
             </button>
             <PillButton
-              label="Add to bag"
+              label={isSoldOut ? 'Sold out' : 'Add to bag'}
               activeLabel="Adding..."
               doneLabel="Added"
               variant="light"
               icon="plus"
+              disabled={isSoldOut}
               onAction={() =>
                 addToBag({
                   id: current.id,
                   name: current.name,
                   subtitle: current.subtitle,
-                  price: current.price,
-                  image: current.image,
+                  price: currentPrice,
+                  originalPrice: currentCompare,
+                  image: currentImage,
                   swatch: current.warp,
                 })
               }

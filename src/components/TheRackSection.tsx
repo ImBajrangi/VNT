@@ -14,7 +14,7 @@ const RACK_CATEGORIES = ['All', 'Sarees', 'Checks', 'Bridal', 'Blouses'] as cons
  * Clicking any garment pulls it off the rail into a front/back inspection view with size selector.
  */
 export const TheRackSection: React.FC = () => {
-  const { addToBag } = useStore();
+  const { addToBag, resolvePrice, resolveStock, isItemVisible } = useStore();
   const [category, setCategory] = useState<string>('All');
   const [selected, setSelected] = useState<RackGarment | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -22,10 +22,11 @@ export const TheRackSection: React.FC = () => {
 
   const items = useMemo(
     () =>
-      category === 'All'
+      (category === 'All'
         ? RACK_GARMENTS
-        : RACK_GARMENTS.filter((g) => g.category === category),
-    [category]
+        : RACK_GARMENTS.filter((g) => g.category === category)
+      ).filter((g) => isItemVisible(g.id)),
+    [category, isItemVisible]
   );
 
   // Spring physics states (angle in degrees, angular velocity)
@@ -143,7 +144,7 @@ export const TheRackSection: React.FC = () => {
               </span>
               <span className="hanger__tag">
                 <strong>{g.name}</strong>
-                <span>{formatINR(g.price)}</span>
+                <span>{resolveStock(g.id) <= 0 ? 'Sold out' : formatINR(resolvePrice(g.id, g.price))}</span>
               </span>
             </button>
           ))}
@@ -208,7 +209,16 @@ export const TheRackSection: React.FC = () => {
             <div className="rack-modal__info">
               <span className="eyebrow">{selected.category}</span>
               <h3>{selected.name}</h3>
-              <p className="rack-modal__price">{formatINR(selected.price)}</p>
+              <p className="rack-modal__price">
+                {formatINR(resolvePrice(selected.id, selected.price))}
+                {resolveStock(selected.id) <= 0 ? (
+                  <span className="stock-pill stock-pill--out">Sold out</span>
+                ) : resolveStock(selected.id) <= 3 ? (
+                  <span className="stock-pill stock-pill--low">
+                    Only {resolveStock(selected.id)} left
+                  </span>
+                ) : null}
+              </p>
 
               <dl className="rack-modal__specs">
                 <div>
@@ -242,17 +252,18 @@ export const TheRackSection: React.FC = () => {
               </div>
 
               <PillButton
-                label="Add to bag"
+                label={resolveStock(selected.id) <= 0 ? 'Sold out' : 'Add to bag'}
                 activeLabel="Adding..."
                 doneLabel="Added to bag"
                 variant="primary"
                 icon="plus"
+                disabled={resolveStock(selected.id) <= 0}
                 onAction={() => {
                   addToBag({
                     id: selected.id,
                     name: selected.name,
                     subtitle: `${selected.fabric} · ${selected.weight}`,
-                    price: selected.price,
+                    price: resolvePrice(selected.id, selected.price),
                     swatch: selected.color,
                     image: selected.image,
                     size: selectedSize,

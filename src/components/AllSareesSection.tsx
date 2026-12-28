@@ -21,7 +21,16 @@ const PRICE_BANDS = [
  * Women rise taller than their silk card; a patterned gold halo turns behind the active card.
  */
 export const AllSareesSection: React.FC = () => {
-  const { addToBag, toggleWishlist, isWishlisted } = useStore();
+  const {
+    addToBag,
+    toggleWishlist,
+    isWishlisted,
+    resolvePrice,
+    resolveComparePrice,
+    resolveStock,
+    resolveImage,
+    isItemVisible,
+  } = useStore();
   const [kind, setKind] = useState<string>(() => cacheGet('filter_kind', 'All'));
   const [color, setColor] = useState<string>('All');
   const [priceBand, setPriceBand] = useState<string>('all');
@@ -36,12 +45,14 @@ export const AllSareesSection: React.FC = () => {
 
   const filtered = useMemo(() => {
     return ALL_SAREES.filter((s) => {
+      if (!isItemVisible(s.id)) return false;
+      const p = resolvePrice(s.id, s.price);
       if (kind !== 'All' && s.kind !== kind) return false;
       if (color !== 'All' && s.colorFamily !== color) return false;
-      if (s.price < bandObj.min || s.price > bandObj.max) return false;
+      if (p < bandObj.min || p > bandObj.max) return false;
       return true;
     });
-  }, [kind, color, bandObj]);
+  }, [kind, color, bandObj, isItemVisible, resolvePrice]);
 
   const safeIdx = filtered.length > 0 ? index % filtered.length : 0;
 
@@ -178,6 +189,11 @@ export const AllSareesSection: React.FC = () => {
             if (abs > 3) return null;
             const isCenter = offset === 0;
             const saved = isWishlisted(saree.id);
+            const livePrice = resolvePrice(saree.id, saree.price);
+            const comparePrice = resolveComparePrice(saree.id);
+            const stock = resolveStock(saree.id);
+            const liveImage = resolveImage(saree.id, saree.image);
+            const soldOut = stock <= 0;
 
             // Place cards along the rim of a giant wheel
             const xPct = offset * 108;
@@ -212,8 +228,13 @@ export const AllSareesSection: React.FC = () => {
                     aria-hidden="true"
                   />
                   <div className="arc-card__portrait">
-                    <SilkPortrait silk={saree} size="card" />
+                    <SilkPortrait silk={{ ...saree, image: liveImage }} size="card" />
                   </div>
+                  {soldOut ? (
+                    <span className="arc-card__stock stock-pill stock-pill--out">Sold out</span>
+                  ) : stock <= 3 ? (
+                    <span className="arc-card__stock stock-pill stock-pill--low">{stock} left</span>
+                  ) : null}
                   <button
                     type="button"
                     className={`arc-card__heart ${saved ? 'is-saved' : ''}`}
@@ -223,8 +244,8 @@ export const AllSareesSection: React.FC = () => {
                         id: saree.id,
                         name: saree.name,
                         subtitle: saree.subtitle,
-                        price: saree.price,
-                        image: saree.image,
+                        price: livePrice,
+                        image: liveImage,
                         swatch: saree.warp,
                       });
                     }}
@@ -238,20 +259,25 @@ export const AllSareesSection: React.FC = () => {
                   <span className="arc-card__kind">{saree.kind}</span>
                   <h3 className="arc-card__title">{saree.name}</h3>
                   <div className="arc-card__foot">
-                    <strong>{formatINR(saree.price)}</strong>
+                    <div className="arc-card__price-stack">
+                      <strong>{formatINR(livePrice)}</strong>
+                      {comparePrice && <s>{formatINR(comparePrice)}</s>}
+                    </div>
                     <PillButton
-                      label="Add"
+                      label={soldOut ? 'Sold' : 'Add'}
                       doneLabel="Added"
                       variant="primary"
                       icon="plus"
                       className="pill-btn--sm"
+                      disabled={soldOut}
                       onAction={() =>
                         addToBag({
                           id: saree.id,
                           name: saree.name,
                           subtitle: saree.subtitle,
-                          price: saree.price,
-                          image: saree.image,
+                          price: livePrice,
+                          originalPrice: comparePrice,
+                          image: liveImage,
                           swatch: saree.warp,
                         })
                       }

@@ -2731,6 +2731,136 @@ a {
   white-space: nowrap;
 }
 
+/* Accessibility focus rings & anchor scroll offset */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 72px;
+}
+
+/* Live stock & MRP badges */
+.stock-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.stock-pill--low {
+  background: rgba(217, 119, 6, 0.16);
+  color: #B45309;
+}
+.stock-pill--out {
+  background: rgba(140, 27, 45, 0.16);
+  color: var(--accent);
+}
+.hero__mrp {
+  margin-left: 8px;
+  font-weight: 500;
+  opacity: 0.72;
+}
+.hero__silk-sub .stock-pill--low {
+  background: rgba(255, 206, 102, 0.24);
+  color: #FFE4A3;
+}
+.hero__silk-sub .stock-pill--out {
+  background: rgba(255, 160, 170, 0.24);
+  color: #FFD5DA;
+}
+.arc-card__stock {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  margin-left: 0;
+  background: rgba(255, 253, 249, 0.94);
+}
+.arc-card__price-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.arc-card__price-stack s {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* Small-phone polish (360px - 520px) so Hero never overlaps text/portrait */
+@media (max-width: 520px) {
+  .hero {
+    justify-content: flex-end;
+    padding-top: 76px;
+    padding-bottom: calc(var(--ribbon-h) + 18px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero__headline {
+    padding: 72px 16px 0;
+    align-items: flex-start;
+  }
+  .hero__headline-left,
+  .hero__headline-right {
+    font-size: clamp(2rem, 10vw, 2.75rem);
+  }
+  .hero__portrait-stage {
+    height: 44svh;
+    bottom: 248px;
+    width: 68vw;
+  }
+  .hero__ui {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 20px;
+    background: rgba(20, 12, 14, 0.62);
+    border: 1px solid rgba(255, 242, 210, 0.16);
+  }
+  .hero__desc {
+    font-size: 0.84rem;
+    margin-bottom: 10px;
+  }
+  .hero__ctas .pill-btn {
+    min-height: 42px;
+    font-size: 0.82rem;
+    padding-left: 14px;
+  }
+  .hero__swatches {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .arc-card {
+    width: 210px;
+  }
+  .rack-modal {
+    padding: 18px;
+    max-height: 90svh;
+    overflow-y: auto;
+  }
+  .rack-modal__swatch {
+    height: 210px;
+  }
+  .drawer {
+    width: 100%;
+    border-radius: 0;
+    padding-bottom: calc(var(--p-drawer) + env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+.ribbon {
+  height: calc(var(--ribbon-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* =========================================================================
    Responsive Breakpoints (Mobile-first clarity)
    ========================================================================= */

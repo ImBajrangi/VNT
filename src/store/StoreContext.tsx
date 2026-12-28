@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { cacheGet, cacheSet } from '../lib/cache';
+import { fetchLiveCatalog, getCachedCatalog, type CatalogItemOverride } from '../lib/liveCatalog';
 
 export interface BagItem {
   id: string;
@@ -50,6 +51,13 @@ interface StoreContextValue {
   activeNavId: string;
   setActiveNavId: (id: string) => void;
   pulseBag: number;
+  getOverride: (id: string) => CatalogItemOverride | undefined;
+  resolvePrice: (id: string, fallback: number) => number;
+  resolveComparePrice: (id: string) => number | undefined;
+  resolveStock: (id: string) => number;
+  resolveImage: (id: string, fallback?: string) => string | undefined;
+  isItemVisible: (id: string) => boolean;
+  liveBanner: string | null;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -63,6 +71,63 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeNavId, setActiveNavId] = useState('hero');
   const [pulseBag, setPulseBag] = useState(0);
+  const [overrides, setOverrides] = useState<Record<string, CatalogItemOverride>>(
+    () => getCachedCatalog().items || {}
+  );
+  const [liveBanner, setLiveBanner] = useState<string | null>(
+    () => getCachedCatalog().storeBanner || null
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveCatalog().then((payload) => {
+      if (!active) return;
+      setOverrides(payload.items || {});
+      if (payload.storeBanner) setLiveBanner(payload.storeBanner);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getOverride = useCallback((id: string) => overrides[id], [overrides]);
+  const resolvePrice = useCallback(
+    (id: string, fallback: number) => {
+      const ov = overrides[id];
+      return typeof ov?.price === 'number' && ov.price > 0 ? ov.price : fallback;
+    },
+    [overrides]
+  );
+  const resolveComparePrice = useCallback(
+    (id: string) => {
+      const ov = overrides[id];
+      return typeof ov?.compareAtPrice === 'number' && ov.compareAtPrice > (ov.price || 0)
+        ? ov.compareAtPrice
+        : undefined;
+    },
+    [overrides]
+  );
+  const resolveStock = useCallback(
+    (id: string) => {
+      const ov = overrides[id];
+      return typeof ov?.stock === 'number' ? Math.max(0, ov.stock) : 5;
+    },
+    [overrides]
+  );
+  const resolveImage = useCallback(
+    (id: string, fallback?: string) => {
+      const ov = overrides[id];
+      return ov?.image && ov.image.trim() ? ov.image.trim() : fallback;
+    },
+    [overrides]
+  );
+  const isItemVisible = useCallback(
+    (id: string) => {
+      const ov = overrides[id];
+      return ov?.visible !== false;
+    },
+    [overrides]
+  );
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -192,6 +257,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       activeNavId,
       setActiveNavId,
       pulseBag,
+      getOverride,
+      resolvePrice,
+      resolveComparePrice,
+      resolveStock,
+      resolveImage,
+      isItemVisible,
+      liveBanner,
     }),
     [
       bag,
@@ -212,6 +284,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       showToast,
       activeNavId,
       pulseBag,
+      getOverride,
+      resolvePrice,
+      resolveComparePrice,
+      resolveStock,
+      resolveImage,
+      isItemVisible,
+      liveBanner,
     ]
   );
 
